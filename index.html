@@ -26,6 +26,7 @@
   --f1:#f2b233; --f2:#2cc4bc; --f3:#9580ff; --f4:#f2689f; --f5:#6fc048; color-scheme:dark }
 
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{background:var(--bg);color:var(--ink)}
 body{font-family:var(--body);font-size:15px;line-height:1.5}
 .wrap{max-width:1040px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
@@ -209,6 +210,7 @@ svg.hands{display:block;width:100%;height:auto;max-height:230px}
       <div><b id="rTime"></b><span>time</span></div>
     </div>
     <div class="acts">
+      <button class="btn ghost" id="rHome" type="button">Lessons</button>
       <button class="btn ghost" id="rAgain" type="button">Try again</button>
       <button class="btn" id="rNext" type="button">Next lesson →</button>
     </div>
@@ -597,11 +599,15 @@ function syncToggles(){
 }
 $("soundBtn").addEventListener("click", ()=>{ soundOn = !soundOn; store.set("sound", soundOn); syncToggles(); if(soundOn) audio(); if(midiAccess) hookInputs(); });
 $("octBtn").addEventListener("click", ()=>{ anyOct = !anyOct; store.set("anyOct", anyOct); syncToggles(); });
-$("backBtn").addEventListener("click", ()=>{ stage.hidden = true; home.hidden = false; clearTargets(); renderHome(); });
-$("restartBtn").addEventListener("click", reset);
+function goHome(){ $("scrim").hidden = true; stage.hidden = true; home.hidden = false; clearTargets(); renderHome(); }
+$("backBtn").addEventListener("click", goHome);
+$("restartBtn").addEventListener("click", ()=>{ if(L) reset(); });
 $("listenBtn").addEventListener("click", listen);
-$("rAgain").addEventListener("click", ()=>{ $("scrim").hidden = true; reset(); });
-$("rNext").addEventListener("click", ()=>{ const i = LESSONS.indexOf(L); $("scrim").hidden = true; openLesson(LESSONS[i+1].id); });
+$("rHome").addEventListener("click", goHome);
+$("rAgain").addEventListener("click", ()=>{ $("scrim").hidden = true; if(L) reset(); else goHome(); });
+$("rNext").addEventListener("click", ()=>{ const i = L ? LESSONS.indexOf(L) : -1; const next = LESSONS[i+1]; $("scrim").hidden = true; if(next && L) openLesson(next.id); else goHome(); });
+$("scrim").addEventListener("click", e=>{ if(e.target === $("scrim")) goHome(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("scrim").hidden) goHome(); });
 
 syncToggles(); renderHome();
 })();
