@@ -288,7 +288,7 @@ const store = {
 };
 let best = store.get("best", {});
 let soundOn = store.get("sound", true);
-let anyOct = store.get("anyOct", true);
+let anyOct = store.get("anyOct2", false);
 
 // ---------- DOM ----------
 const $ = id => document.getElementById(id);
@@ -465,11 +465,17 @@ function renderStats(){
 }
 setInterval(()=>{ if(S && S.start && !S.done && !stage.hidden) renderStats(); }, 1000);
 
-// map a played note onto the visible keyboard
-function displayNote(m, target){
-  if(m>=LOW && m<=HIGH && !(anyOct && target && m%12===target.midi%12 && m!==target.midi)) return m;
-  if(target && m%12===target.midi%12) return target.midi;
+// map a played note onto the visible keyboard: the real key when it's on screen,
+// otherwise the same note folded into the visible range
+function displayNote(m){
+  if(m>=LOW && m<=HIGH) return m;
   let d = m; while(d<LOW) d+=12; while(d>HIGH) d-=12; return d;
+}
+let hintTimer = 0;
+function hint(text){
+  caption.textContent = text;
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(()=>{ if(L && L.id!=="free" && S && !S.done) renderTarget(); }, 1600);
 }
 
 const held = new Set();
@@ -477,7 +483,7 @@ function press(m, vel){
   if(listening) return;
   noteOnSound(m, vel);
   const target = (L && L.id!=="free" && S && !S.done) ? L.notes[S.idx] : null;
-  const dm = displayNote(m, target);
+  const dm = displayNote(m);
   held.add(dm); keyEls[dm] && keyEls[dm].classList.add("down");
   if(stage.hidden || !L) return;
   if(L.id==="free"){ freeInfo(m, dm); return; }
@@ -486,13 +492,17 @@ function press(m, vel){
   const ok = anyOct ? (m%12===target.midi%12) : (m===target.midi);
   if(ok){
     S.marks[S.idx] = S.erred ? "fixed" : "ok";
-    S.correct++; S.idx++; S.erred = false;
+    S.correct++; S.idx++; S.erred = false; clearTimeout(hintTimer);
     flashKey(dm, "good");
     if(S.idx >= L.notes.length){ finish(); }
     else { renderTarget(); }
   } else {
     S.errors++; S.erred = true;
     flashKey(dm, "bad");
+    if(m%12===target.midi%12){
+      const t = L.notes[S.idx];
+      hint(`Right note, wrong octave. Use the ${t.name} lit up for your ${t.hand==="R"?"right":"left"} hand.`);
+    }
     lineEl.classList.remove("shake"); void lineEl.offsetWidth; lineEl.classList.add("shake");
     const cur = lineEl.querySelector(".tok.cur"); if(cur) cur.classList.add("err");
   }
@@ -500,7 +510,8 @@ function press(m, vel){
 }
 function release(m){
   noteOffSound(m);
-  [...held].forEach(d=>{ if(d%12===((m%12)+12)%12){ held.delete(d); keyEls[d] && keyEls[d].classList.remove("down"); } });
+  const d = displayNote(m);
+  held.delete(d); keyEls[d] && keyEls[d].classList.remove("down");
 }
 function freeInfo(m, dm){
   const pc = m%12, name = NAMES[pc], oct = Math.floor(m/12)-1;
@@ -598,7 +609,7 @@ function syncToggles(){
   $("octBtn").setAttribute("aria-pressed", anyOct); $("octBtn").textContent = anyOct ? "Any octave counts" : "Exact octave only";
 }
 $("soundBtn").addEventListener("click", ()=>{ soundOn = !soundOn; store.set("sound", soundOn); syncToggles(); if(soundOn) audio(); if(midiAccess) hookInputs(); });
-$("octBtn").addEventListener("click", ()=>{ anyOct = !anyOct; store.set("anyOct", anyOct); syncToggles(); });
+$("octBtn").addEventListener("click", ()=>{ anyOct = !anyOct; store.set("anyOct2", anyOct); syncToggles(); });
 function goHome(){ $("scrim").hidden = true; stage.hidden = true; home.hidden = false; clearTargets(); renderHome(); }
 $("backBtn").addEventListener("click", goHome);
 $("restartBtn").addEventListener("click", ()=>{ if(L) reset(); });
