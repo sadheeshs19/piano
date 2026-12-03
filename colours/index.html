@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Colourwise: which colours go together</title>
+<meta name="theme-color" content="#c2492f">
+<meta name="description" content="Learn colour theory for clothes: the colour wheel, what to wear with what, and colours that suit you.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#f3f1ee; --surface:#ffffff; --surface-2:#f8f6f3; --ink:#1a1917; --muted:#5f5b55; --line:#e0dbd4;
+  --accent:#c2492f; --accent-ink:#ffffff; --ok:#1f8a5b; --okbg:#e3f4ec; --bad:#c93a3a; --badbg:#fbe7e6; --warn:#b77712; --warnbg:#fbf1dd;
+  --display:"Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --body:"Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --edge:rgba(0,0,0,.16);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#121214; --surface:#1b1b1f; --surface-2:#222227; --ink:#f1efeb; --muted:#a6a29b; --line:#2f2f35;
+  --accent:#ec6a4f; --accent-ink:#ffffff; --ok:#43c28a; --okbg:#173326; --bad:#f06a6a; --badbg:#3a1b1b; --warn:#e8a63c; --warnbg:#3a2c12;
+  --edge:rgba(255,255,255,.22); color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#121214; --surface:#1b1b1f; --surface-2:#222227; --ink:#f1efeb; --muted:#a6a29b; --line:#2f2f35;
+  --accent:#ec6a4f; --accent-ink:#ffffff; --ok:#43c28a; --okbg:#173326; --bad:#f06a6a; --badbg:#3a1b1b; --warn:#e8a63c; --warnbg:#3a2c12;
+  --edge:rgba(255,255,255,.22); color-scheme:dark }
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink);margin:0}
+body{font-family:var(--body);font-size:15px;line-height:1.55;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:980px;margin:0 auto;padding-block:16px 60px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+p{margin:0 0 10px}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* top */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:22px;letter-spacing:-.01em}
+.logo{width:32px;height:32px;flex:none}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.nav button{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 14px;cursor:pointer;font-weight:600;font-size:14px}
+.nav button[aria-current="page"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.intro{max-width:64ch;color:var(--muted);margin:0 0 18px}
+.sec-title{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600;margin:0 0 10px;font-family:var(--body)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+
+/* lesson list */
+.overall{display:flex;align-items:center;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;flex:1;min-width:140px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.group{margin-bottom:24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.card{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;transition:border-color .15s, transform .15s}
+.card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.card.next{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent)}
+.card .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card .num{font-family:var(--display);font-size:13px;color:var(--muted)}
+.card h3{font-size:16px}
+.card p{margin:0;font-size:13px;color:var(--muted)}
+.stars{color:#e0a21a;letter-spacing:2px;font-size:14px;white-space:nowrap}
+.stars .off{color:var(--line)}
+.upnext{font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.08em}
+
+/* lesson stage */
+.stage-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.back{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:7px 12px;cursor:pointer}
+.stage-head h2{font-size:20px;flex:1;min-width:0}
+.steps{display:flex;gap:4px;margin-bottom:14px}
+.steps i{flex:1;height:5px;border-radius:5px;background:var(--line)}
+.steps i.on{background:var(--accent)}
+.page{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;min-height:260px}
+.page h3{font-size:19px;margin-bottom:10px}
+.page .txt{max-width:66ch}
+.page .txt b{color:var(--ink)}
+.page ul{margin:0 0 10px;padding-left:20px}
+.page li{margin-bottom:4px}
+.navrow{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.btn{border:0;background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:10px 18px;cursor:pointer;font-weight:600}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line);font-weight:500}
+.btn:disabled{opacity:.45;cursor:default}
+.widget{margin:14px 0;padding:14px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px}
+
+/* quiz */
+.quiz{margin-top:16px}
+.quiz .ask{font-weight:600;margin-bottom:10px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.opt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left;min-height:48px}
+.opt:hover{border-color:var(--muted)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.feedback{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:14px}
+.feedback.good{background:var(--okbg);color:var(--ink)}
+.feedback.bad{background:var(--badbg);color:var(--ink)}
+
+/* swatches */
+.sw{width:28px;height:28px;border-radius:8px;flex:none;box-shadow:inset 0 0 0 1px var(--edge)}
+.sw.lg{width:40px;height:40px;border-radius:10px}
+.pairsw{display:flex;flex-direction:column;width:28px;height:34px;border-radius:7px;overflow:hidden;flex:none;box-shadow:inset 0 0 0 1px var(--edge)}
+.pairsw i{flex:1}
+.pairsw i:last-child{flex:1.2}
+
+/* wheel */
+.wheelbox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.wheel{width:min(300px,100%);height:auto;touch-action:manipulation}
+.wheel path{cursor:pointer;transition:opacity .2s, transform .2s;transform-origin:150px 150px}
+.wheel path.dim{opacity:.18}
+.wheel path.sel{stroke:var(--ink);stroke-width:3}
+.wheelinfo{flex:1;min-width:200px}
+.wheelinfo .big{font-family:var(--display);font-size:20px;font-weight:700}
+.pillrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 10px 4px 4px;font-size:13px}
+.pill .sw{width:20px;height:20px;border-radius:50%}
+
+/* sliders */
+.sl{display:grid;grid-template-columns:96px 1fr 60px;align-items:center;gap:10px;margin:8px 0}
+.sl input{width:100%;accent-color:var(--accent)}
+.sl output{font-size:13px;color:var(--muted)}
+.bigsw{height:90px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--edge);margin-bottom:10px;display:flex;align-items:flex-end;padding:10px;font-weight:600}
+
+/* flat-lay */
+.lay{width:150px;height:auto;flex:none}
+.lay.lg{width:200px}
+.lays{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.laycap{font-size:13px;color:var(--muted);text-align:center;margin-top:4px;max-width:160px}
+.gray .lay{filter:grayscale(1)}
+
+/* matcher */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px;background:var(--surface)}
+.seg button{border:0;background:transparent;padding:10px 14px;cursor:pointer;font-weight:600;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.swgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-bottom:18px}
+.swbtn{display:flex;flex-direction:column;align-items:stretch;gap:6px;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:8px;cursor:pointer;text-align:left;font-size:13px;position:relative}
+.swbtn .sw{width:100%;height:42px;border-radius:8px}
+.swbtn[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.swbtn .tag{position:absolute;top:4px;right:4px;font-size:10px;font-weight:700;background:var(--surface);border-radius:6px;padding:1px 5px;color:var(--accent)}
+.result{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start}
+@media (max-width:640px){ .result{grid-template-columns:1fr} .result .lay.lg{margin:0 auto;display:block} }
+.verdict{display:inline-block;font-weight:700;border-radius:8px;padding:3px 10px;font-size:13px;margin-bottom:6px}
+.verdict.g{background:var(--okbg);color:var(--ok)}
+.verdict.o{background:var(--warnbg);color:var(--warn)}
+.verdict.x{background:var(--badbg);color:var(--bad)}
+.mlist{margin-bottom:14px}
+.mlist h4{margin:0 0 8px;font-size:14px;display:flex;align-items:center;gap:8px}
+.mlist h4 .dot{width:10px;height:10px;border-radius:50%}
+.mchips{display:flex;flex-wrap:wrap;gap:6px}
+.mchip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px 4px 4px;font-size:13px;cursor:pointer}
+.mchip .sw{width:22px;height:22px;border-radius:50%}
+.mchip[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
+.why{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0 12px}
+.own{margin-top:6px}
+
+/* wardrobe */
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+.wcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;font-size:13px}
+.wcard .lay{width:100px;margin:0 auto}
+.buy{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.buy:last-child{border-bottom:0}
+
+.foot{margin-top:30px;font-size:12px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:20}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="denim" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <rect width="6" height="6" fill="transparent"/>
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#ffffff" stroke-opacity=".10" stroke-width="2"/>
+    </pattern>
+  </defs>
+</svg>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" id="logo"></svg>
+      <h1>Colourwise</h1>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="chip" id="installBtn" hidden>Install app</button>
+      <button class="chip" id="themeBtn" aria-label="Switch light or dark">Theme: auto</button>
+    </div>
+  </header>
+
+  <nav class="nav" aria-label="Sections">
+    <button data-view="match" aria-current="page">Match</button>
+    <button data-view="learn">Learn</button>
+    <button data-view="outfit">Outfit builder</button>
+    <button data-view="wardrobe">My colours</button>
+  </nav>
+
+  <main>
+    <section id="view-match"></section>
+    <section id="view-learn" hidden></section>
+    <section id="view-lesson" hidden></section>
+    <section id="view-outfit" hidden></section>
+    <section id="view-wardrobe" hidden></section>
+  </main>
+
+  <p class="foot">Colourwise saves your progress and your colours on this device only. Colour on screens is never exact, so treat the swatches as a guide.</p>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script>
+/* ---------- garment colours ---------- */
+// ut = which skin undertone the colour tends to flatter near the face: w warm, c cool, n most people
+const TOPS = [
+  {id:"white",     n:"White",            hex:"#f7f7f4", ut:"c"},
+  {id:"cream",     n:"Cream",            hex:"#efe5cf", ut:"w"},
+  {id:"lightblue", n:"Light blue",       hex:"#b5cfea", ut:"c"},
+  {id:"pink",      n:"Light pink",       hex:"#f0c3cc", ut:"c"},
+  {id:"lavender",  n:"Lavender",         hex:"#c6bce2", ut:"c"},
+  {id:"lightgrey", n:"Light grey",       hex:"#c8cace", ut:"c"},
+  {id:"beige",     n:"Beige",            hex:"#d8c4a2", ut:"w"},
+  {id:"mustard",   n:"Mustard",          hex:"#cf9e29", ut:"w"},
+  {id:"rust",      n:"Rust",             hex:"#b0532d", ut:"w"},
+  {id:"red",       n:"Red",              hex:"#c22f33", ut:"n"},
+  {id:"maroon",    n:"Maroon",           hex:"#6b1f2d", ut:"n"},
+  {id:"olive",     n:"Olive",            hex:"#68693a", ut:"w"},
+  {id:"forest",    n:"Forest green",     hex:"#2e5a3c", ut:"w"},
+  {id:"teal",      n:"Teal",             hex:"#1d7676", ut:"n"},
+  {id:"royal",     n:"Royal blue",       hex:"#2d52b0", ut:"c"},
+  {id:"navy",      n:"Navy",             hex:"#1f2b4b", ut:"c"},
+  {id:"charcoal",  n:"Charcoal",         hex:"#45484e", ut:"c"},
+  {id:"black",     n:"Black",            hex:"#1b1b1e", ut:"c"},
+  {id:"brown",     n:"Brown",            hex:"#6a4932", ut:"w"},
+];
+const BOTTOMS = [
+  {id:"dark_denim",  n:"Dark indigo jeans",    hex:"#25385a", denim:1},
+  {id:"mid_denim",   n:"Mid-blue jeans",       hex:"#4e6d97", denim:1},
+  {id:"light_denim", n:"Light-wash jeans",     hex:"#9cb3cf", denim:1},
+  {id:"black",       n:"Black jeans or trousers", hex:"#1d1d20"},
+  {id:"grey",        n:"Grey trousers",        hex:"#7c7f85"},
+  {id:"charcoal",    n:"Charcoal trousers",    hex:"#3d4045"},
+  {id:"navy",        n:"Navy chinos",          hex:"#23304c"},
+  {id:"khaki",       n:"Khaki chinos",         hex:"#bca678"},
+  {id:"beige",       n:"Beige chinos",         hex:"#d7cbb0"},
+  {id:"olive",       n:"Olive chinos",         hex:"#5e6135"},
+  {id:"brown",       n:"Brown trousers",       hex:"#5c4230"},
+  {id:"white",       n:"White jeans or chinos", hex:"#f1f0eb"},
+];
+const SHOES = [
+  {id:"white_snk", n:"White sneakers",      hex:"#f4f4f1"},
+  {id:"black_snk", n:"Black sneakers",      hex:"#222226"},
+  {id:"brown_lth", n:"Brown leather shoes", hex:"#6b4226"},
+  {id:"tan_lth",   n:"Tan leather shoes",   hex:"#a8703f"},
+  {id:"black_lth", n:"Black leather shoes", hex:"#141416"},
+];
+
+/* ---------- top x trouser table ----------
+   g = great, x = avoid, anything not listed = okay.
+   Reason codes:
+   C contrast, N neutral bottom lets top shine, NN two neutrals, CO across the wheel,
+   A earthy neighbours, M tonal, MB all black,
+   XC too close, XNB navy+black, XD same blue as the jeans, XW washed out, XM murky,
+   XL loud clash, XWW two whites */
+const MATCH = {
+  dark_denim:  {g:{white:"C",cream:"C",lightblue:"M",pink:"C",lightgrey:"C",olive:"N",mustard:"CO",rust:"CO",maroon:"N",beige:"C",red:"N",lavender:"C"}, x:{}},
+  mid_denim:   {g:{white:"C",black:"C",navy:"C",charcoal:"C",olive:"N",rust:"CO",mustard:"CO",maroon:"N",lightgrey:"C",beige:"N"}, x:{lightblue:"XD",royal:"XD"}},
+  light_denim: {g:{navy:"C",black:"C",charcoal:"C",olive:"N",rust:"CO",maroon:"C",forest:"C"}, x:{lightblue:"XD",lightgrey:"XW",lavender:"XW"}},
+  black:       {g:{white:"C",lightgrey:"C",lightblue:"C",charcoal:"NN",black:"MB",olive:"N",maroon:"N",mustard:"N",pink:"C",lavender:"C",beige:"C"}, x:{navy:"XNB",brown:"XM"}},
+  grey:        {g:{white:"C",lightblue:"C",pink:"C",navy:"C",black:"C",lavender:"C",maroon:"N",mustard:"N"}, x:{lightgrey:"XC"}},
+  charcoal:    {g:{white:"C",lightblue:"C",pink:"C",lavender:"C",lightgrey:"C",maroon:"N"}, x:{black:"XC",brown:"XM"}},
+  navy:        {g:{white:"C",lightblue:"M",pink:"C",cream:"C",lightgrey:"C",beige:"C",mustard:"CO",rust:"CO"}, x:{navy:"XC",black:"XNB"}},
+  khaki:       {g:{white:"C",navy:"C",lightblue:"CO",maroon:"N",forest:"A",olive:"A",charcoal:"C",pink:"N",royal:"CO",black:"C"}, x:{beige:"XC",mustard:"XC"}},
+  beige:       {g:{navy:"C",black:"C",lightblue:"CO",forest:"A",olive:"A",maroon:"N",brown:"A",charcoal:"C",rust:"A",teal:"CO"}, x:{beige:"XC",cream:"XW"}},
+  olive:       {g:{white:"C",cream:"C",navy:"C",black:"C",beige:"A",lightgrey:"C",rust:"A",mustard:"A",charcoal:"NN"}, x:{forest:"XC",red:"XL",olive:"XC"}},
+  brown:       {g:{white:"C",cream:"C",lightblue:"CO",navy:"C",beige:"A",olive:"A",mustard:"A",rust:"A",forest:"A"}, x:{black:"XM",brown:"XC"}},
+  white:       {g:{navy:"C",black:"C",royal:"C",charcoal:"C",olive:"C",rust:"C",maroon:"C",forest:"C",teal:"C"}, x:{cream:"XWW"}},
+};
+
+/* shoes x trousers */
+const SHOE_MATCH = {
+  white_snk: {g:"*", x:[]},
+  black_snk: {g:["black","charcoal","grey","dark_denim","mid_denim","white"], x:[]},
+  brown_lth: {g:["navy","khaki","beige","olive","grey","dark_denim","mid_denim","light_denim","white","brown"], x:["black"]},
+  tan_lth:   {g:["navy","khaki","beige","olive","white","dark_denim","mid_denim","light_denim","grey"], x:["black"]},
+  black_lth: {g:["black","charcoal","grey"], x:["brown","khaki","beige"]},
+};
+const SHOE_WHY = {
+  white_snk: {g:"White sneakers go with almost any casual outfit."},
+  black_snk: {g:"Black sneakers sit well under dark trousers and denim.", o:"Fine, though white sneakers or brown shoes would look lighter here."},
+  brown_lth: {g:"Brown leather is warm and easy with blues, greys, whites and earthy trousers.", x:"Brown shoes under black trousers is a classic clash: the black makes the brown look dull.", o:"Works, though another pair suits these trousers a little better."},
+  tan_lth:   {g:"Tan leather looks fresh with blues, khaki, olive and white.", x:"Light tan shoes under black trousers jump out and cut your legs off.", o:"Works, but darker shoes would sit better here."},
+  black_lth: {g:"Black leather belongs with black and grey trousers. It's the formal pick.", x:"Black leather looks heavy under light, warm trousers. Brown or tan is better.", o:"Works, mostly for dressy outfits."},
+};
+
+/* ---------- the colour wheel (traditional painter's wheel) ---------- */
+const WHEEL = [
+  {n:"Red",           hex:"#d93636", kind:"Primary",   mix:"", temp:"warm"},
+  {n:"Red-orange",    hex:"#e8612c", kind:"Tertiary",  mix:"red + orange", temp:"warm"},
+  {n:"Orange",        hex:"#f0902a", kind:"Secondary", mix:"red + yellow", temp:"warm"},
+  {n:"Yellow-orange", hex:"#f5b82e", kind:"Tertiary",  mix:"yellow + orange", temp:"warm"},
+  {n:"Yellow",        hex:"#f2d930", kind:"Primary",   mix:"", temp:"warm"},
+  {n:"Yellow-green",  hex:"#9cc93a", kind:"Tertiary",  mix:"yellow + green", temp:"between"},
+  {n:"Green",         hex:"#3aa856", kind:"Secondary", mix:"yellow + blue", temp:"cool"},
+  {n:"Blue-green",    hex:"#1f9a96", kind:"Tertiary",  mix:"blue + green", temp:"cool"},
+  {n:"Blue",          hex:"#2f6fd0", kind:"Primary",   mix:"", temp:"cool"},
+  {n:"Blue-violet",   hex:"#4a4cc0", kind:"Tertiary",  mix:"blue + violet", temp:"cool"},
+  {n:"Violet",        hex:"#7a3fb5", kind:"Secondary", mix:"red + blue", temp:"cool"},
+  {n:"Red-violet",    hex:"#b8327e", kind:"Tertiary",  mix:"red + violet", temp:"between"},
+];
+
+/* ---------- lessons ----------
+   A lesson is a list of pages. A page has: h (heading), t (html text), w (widget), q (quiz).
+   Quiz: {ask, o:[options], a:index of right answer, why}
+   An option is a string, or {sw:"#hex", l:"label"}, or {pair:["#top","#bottom"], l:"label"}. */
+const T = id => TOPS.find(c=>c.id===id).hex;
+const B = id => BOTTOMS.find(c=>c.id===id).hex;
+
+const LESSONS = [
+ {group:"Level 1 · Colour basics", items:[
+  {id:"l1", title:"What a colour is made of", sub:"Hue, value and saturation", pages:[
+    {h:"Three words that describe any colour", t:`<p>Every colour can be described with three simple ideas. Once you know them, you can talk about colour like a designer.</p>
+      <ul><li><b>Hue</b> is the colour family: red, blue, green and so on.</li>
+      <li><b>Value</b> is how light or dark it is. Navy and light blue are the same hue with different values.</li>
+      <li><b>Saturation</b> is how strong or muted it is. Bright red is very saturated; dusty rose is muted.</li></ul>
+      <p>Play with the three sliders below and watch the swatch change.</p>`, w:"hsl"},
+    {h:"Why this matters for clothes", t:`<p>Most clothes that look smart are <b>muted</b> (low saturation): navy, olive, maroon, beige, grey. Very bright colours are harder to pair, so beginners use them in small amounts.</p>
+      <p>Value matters even more. A light top with dark trousers almost always looks good, because the eye sees a clear difference.</p>`,
+     q:{ask:"Navy and light blue are the same hue. What is different?", o:["Hue","Value (light or dark)","Nothing"], a:1, why:"They're both blue, so the hue is the same. Navy is dark and light blue is light: that's value."}},
+    {h:"Quick check", t:`<p>Pick the colour that is the <b>same hue</b> as the first one, but more <b>muted</b>.</p><div class="pillrow"><span class="pill"><span class="sw" style="background:#e02424"></span>Bright red</span></div>`,
+     q:{ask:"Which is a muted red?", o:[{sw:"#b0545b",l:"Dusty red"},{sw:"#2f6fd0",l:"Blue"},{sw:"#ff1a1a",l:"Neon red"}], a:0, why:"Dusty red is still red, just with lower saturation. That softness is why it's easier to wear."}},
+  ]},
+  {id:"l2", title:"The colour wheel", sub:"Primary, secondary, tertiary", pages:[
+    {h:"Colours arranged in a circle", t:`<p>The colour wheel puts colours in a circle so you can see how they relate. Tap any slice.</p>
+      <ul><li><b>Primary</b>: red, yellow, blue. You can't mix them from other colours.</li>
+      <li><b>Secondary</b>: orange, green, violet. Each is two primaries mixed.</li>
+      <li><b>Tertiary</b>: the six in between, like blue-green.</li></ul>`, w:"wheel:basic"},
+    {h:"How you'll use it", t:`<p>You won't mix paint, but the wheel tells you which colours sit <b>next to</b> each other (calm together) and which sit <b>across</b> from each other (strong together). The next lessons use exactly that.</p>`,
+     q:{ask:"Blue mixed with yellow makes…", o:[{sw:"#3aa856",l:"Green"},{sw:"#7a3fb5",l:"Violet"},{sw:"#f0902a",l:"Orange"}], a:0, why:"Green sits between yellow and blue on the wheel because it's made from them."}},
+    {h:"One more", t:`<p>Look at the wheel again if you need to.</p>`, w:"wheel:basic",
+     q:{ask:"Which of these is a primary colour?", o:[{sw:"#f0902a",l:"Orange"},{sw:"#d93636",l:"Red"},{sw:"#3aa856",l:"Green"}], a:1, why:"Red, yellow and blue are the three primaries."}},
+  ]},
+  {id:"l3", title:"Warm and cool", sub:"Two halves of the wheel", pages:[
+    {h:"Colours have a temperature", t:`<p>Reds, oranges and yellows feel <b>warm</b>, like fire and sun. Blues, greens and violets feel <b>cool</b>, like water and shade. Tap the wheel: the outer ring shows each side.</p>
+      <p>Neutrals have a temperature too. Cream, beige and brown lean warm. White, grey and navy lean cool.</p>`, w:"wheel:temp"},
+    {h:"Why it matters", t:`<p>Warm colours feel closer and louder, cool colours feel calmer. An outfit that mixes one warm and one cool piece (like a rust top with blue jeans) has a nice balance.</p>`,
+     q:{ask:"Which colour is cool?", o:[{sw:"#f0902a",l:"Orange"},{sw:"#1f9a96",l:"Teal"},{sw:"#d93636",l:"Red"}], a:1, why:"Teal is a blue-green, from the cool side of the wheel."}},
+    {h:"Neutrals check", t:`<p>Think about which way each neutral leans.</p>`,
+     q:{ask:"Which neutral leans warm?", o:[{sw:T("lightgrey"),l:"Light grey"},{sw:T("navy"),l:"Navy"},{sw:T("beige"),l:"Beige"}], a:2, why:"Beige has a yellow-brown base, so it leans warm. Grey and navy lean cool."}},
+  ]},
+  {id:"l4", title:"Light, dark and contrast", sub:"The secret most outfits use", pages:[
+    {h:"Contrast is the difference in value", t:`<p><b>Contrast</b> means how different two colours are in lightness. High contrast (white with navy) looks crisp and sharp. Low contrast (beige with khaki) looks soft, and if it's too low, flat.</p>
+      <p>Tap <b>Show in black and white</b>. Without colour you can see the contrast clearly.</p>`, w:"contrast"},
+    {h:"The easiest rule in menswear", t:`<p><b>Light top, darker bottom</b> works almost every time. It also makes you look taller and keeps the eye on your face.</p>
+      <p>Dark top with light trousers is fine too, it's just more relaxed. What to avoid as a beginner: two colours of almost the same lightness that aren't the same colour.</p>`,
+     q:{ask:"Which outfit has the most contrast?", o:[{pair:[T("beige"),B("khaki")],l:"Beige + khaki"},{pair:[T("white"),B("navy")],l:"White + navy"},{pair:[T("charcoal"),B("black")],l:"Charcoal + black"}], a:1, why:"White is very light and navy is very dark, so the difference is biggest."}},
+  ]},
+ ]},
+ {group:"Level 2 · Colours that go together", items:[
+  {id:"l5", title:"Complementary colours", sub:"Opposites on the wheel", pages:[
+    {h:"Opposites make each other stand out", t:`<p><b>Complementary</b> colours sit directly across the wheel: blue and orange, red and green, yellow and violet. Next to each other, each makes the other look stronger.</p><p>Tap a colour to see its opposite.</p>`, w:"wheel:comp"},
+    {h:"How to wear it", t:`<p>Full-strength opposites are loud. In clothes, use <b>muted versions</b>: navy (a dark blue) with rust or tan (muted oranges). Denim jeans with a mustard or rust top is the same idea.</p>`,
+     q:{ask:"What is the complement of blue?", o:[{sw:"#f0902a",l:"Orange"},{sw:"#3aa856",l:"Green"},{sw:"#7a3fb5",l:"Violet"}], a:0, why:"Orange sits directly across from blue."}},
+    {h:"Real outfit", t:`<p>Which pair uses complementary colours in a wearable, muted way?</p>`,
+     q:{ask:"Pick the complementary outfit", o:[{pair:[T("rust"),B("navy")],l:"Rust top + navy chinos"},{pair:[T("lightgrey"),B("grey")],l:"Light grey + grey"},{pair:[T("forest"),B("olive")],l:"Forest green + olive"}], a:0, why:"Rust is a muted orange and navy is a dark blue: opposites, softened."}},
+  ]},
+  {id:"l6", title:"Analogous colours", sub:"Neighbours on the wheel", pages:[
+    {h:"Neighbours blend smoothly", t:`<p><b>Analogous</b> colours sit side by side on the wheel, like yellow, yellow-orange and orange. They feel calm and natural because nature uses them all the time: autumn leaves, sand, sea.</p><p>Tap a colour to see its two neighbours.</p>`, w:"wheel:analog"},
+    {h:"In clothes", t:`<p>Earth tones are the easy version: olive, khaki, brown, rust and mustard all sit close together. An olive shirt with khaki chinos is analogous. Add one light or one dark piece so it doesn't go flat.</p>`,
+     q:{ask:"Which colours are neighbours of green?", o:["Yellow-green and blue-green","Red and orange","Violet and red-violet"], a:0, why:"On the wheel, green sits between yellow-green and blue-green."}},
+  ]},
+  {id:"l7", title:"Triadic colours", sub:"Three evenly spaced", pages:[
+    {h:"A triangle on the wheel", t:`<p><b>Triadic</b> colours are three colours evenly spaced around the wheel, like red, yellow and blue. Tap a colour to see its triangle.</p>`, w:"wheel:triad"},
+    {h:"Use with care", t:`<p>Three strong colours in one outfit is a lot. If you try it, make one colour big and muted, and keep the others small: navy chinos (blue), a maroon top (red), and a mustard detail like socks or a cap (yellow).</p>`,
+     q:{ask:"How many colours make a triad?", o:["Two","Three","Five"], a:1, why:"A triad is three colours spaced like a triangle around the wheel."}},
+  ]},
+  {id:"l8", title:"Monochrome outfits", sub:"One hue, many shades", pages:[
+    {h:"One colour, different values", t:`<p><b>Monochrome</b> means one hue in different lightness levels, like light blue and navy. It always looks put-together because nothing can clash. Move the slider to try other hues.</p>`, w:"mono"},
+    {h:"Make it work", t:`<p>Keep a clear step in value between the pieces (light top, dark bottom). If the two shades are too close, it looks like they were meant to match and didn't.</p>`,
+     q:{ask:"Which is a good monochrome outfit?", o:[{pair:[T("lightblue"),B("navy")],l:"Light blue + navy"},{pair:[T("navy"),B("navy")],l:"Navy + a slightly different navy"},{pair:[T("red"),B("olive")],l:"Red + olive"}], a:0, why:"Same blue family with a big step from light to dark. Two nearly matching navies look like a mistake."}},
+  ]},
+  {id:"l9", title:"Neutrals", sub:"Colours that go with everything", pages:[
+    {h:"Your safety net", t:`<p><b>Neutrals</b> are quiet colours that pair with almost anything: white, cream, beige, khaki, grey, charcoal, black, navy, brown, olive and denim blue.</p>
+      <p>Pick a bold colour below and see how it sits with each neutral.</p>`, w:"neutrals"},
+    {h:"The beginner formula", t:`<p>If you're unsure: <b>one colour plus neutrals</b>. A maroon T-shirt with dark jeans and white sneakers can't go wrong. Most of a good wardrobe is neutrals, with a few colours for life.</p>`,
+     q:{ask:"Which one is NOT a neutral?", o:[{sw:T("navy"),l:"Navy"},{sw:"#2f9e44",l:"Bright green"},{sw:T("beige"),l:"Beige"}], a:1, why:"Bright green is a strong colour. Navy and beige are neutrals."}},
+  ]},
+  {id:"l10", title:"One bold colour and 60-30-10", sub:"How much of each colour", pages:[
+    {h:"The 60-30-10 rule", t:`<p>Designers split colour like this: about <b>60%</b> main colour, <b>30%</b> second colour, <b>10%</b> accent. In an outfit, the trousers (and a jacket) are the 60, the shirt or T-shirt is the 30, and shoes, a watch or a cap are the 10.</p><p>Try different choices:</p>`, w:"rule"},
+    {h:"Only one loud colour", t:`<p>The 60 is usually a neutral. If you have a bright piece, make it the 30 or the 10, never two bright pieces at once.</p>`,
+     q:{ask:"Your T-shirt is bright red. What trousers?", o:[{pair:[T("red"),B("dark_denim")],l:"Dark jeans"},{pair:[T("red"),"#2f9e44"],l:"Bright green trousers"},{pair:[T("red"),"#e07a1f"],l:"Orange trousers"}], a:0, why:"Red is the bold piece, so the trousers stay neutral. Denim works like a neutral."}},
+  ]},
+ ]},
+ {group:"Level 3 · Getting dressed", items:[
+  {id:"l11", title:"Tops and trousers", sub:"The pairings that always work", pages:[
+    {h:"Start with the trousers", t:`<p>Trousers are the biggest block of colour, so start there. Most good trousers are neutral: jeans, navy, grey, charcoal, khaki, beige, olive, black.</p>
+      <p>Then pick a top that either <b>contrasts in value</b> (lighter or darker) or is a <b>muted colour</b>. A few classics:</p>
+      <ul><li>White or light blue shirt with navy chinos</li><li>Olive T-shirt with dark jeans</li><li>Navy T-shirt with khaki or beige chinos</li><li>Maroon top with grey or black trousers</li><li>Black T-shirt with mid-blue jeans</li></ul>
+      <p>The <b>Match</b> tab does this for every colour.</p>`,
+     q:{ask:"Which pair is a classic?", o:[{pair:[T("navy"),B("khaki")],l:"Navy top + khaki chinos"},{pair:[T("navy"),B("black")],l:"Navy top + black jeans"},{pair:[T("beige"),B("beige")],l:"Beige top + beige chinos"}], a:0, why:"Navy and khaki have clear contrast and sit across the wheel (blue and a sandy orange)."}},
+    {h:"Try it", t:`<p>You have <b>grey trousers</b>. Pick the best top.</p>`,
+     q:{ask:"Best top with grey trousers?", o:[{pair:[T("lightgrey"),B("grey")],l:"Light grey"},{pair:[T("pink"),B("grey")],l:"Light pink"},{pair:[T("charcoal"),B("grey")],l:"Charcoal"}], a:1, why:"Pink brings colour and is lighter than the grey. Grey on grey is too close."}},
+  ]},
+  {id:"l12", title:"Jeans count as a neutral", sub:"Dark, mid and light wash", pages:[
+    {h:"Denim goes with nearly everything", t:`<p>Blue jeans act like a neutral. The darker the wash, the dressier and more flexible they are.</p>
+      <ul><li><b>Dark indigo</b>: the most useful pair. Works with almost any top.</li>
+      <li><b>Mid-blue</b>: casual. Great with white, black, olive, rust.</li>
+      <li><b>Light wash</b>: summery. Needs a darker or stronger top so you don't look faded.</li></ul>`},
+    {h:"The denim trap", t:`<p>A top in nearly the same blue as your jeans makes them blur together. A light-blue shirt with light-wash jeans looks like a uniform. Pick a top that is clearly lighter, darker or a different colour.</p>`,
+     q:{ask:"Which top is risky with light-wash jeans?", o:[{pair:[T("navy"),B("light_denim")],l:"Navy"},{pair:[T("lightblue"),B("light_denim")],l:"Light blue"},{pair:[T("rust"),B("light_denim")],l:"Rust"}], a:1, why:"Light blue is almost the same blue as the jeans, so the outfit blurs."}},
+  ]},
+  {id:"l13", title:"Shoes and belts", sub:"Finish the outfit", pages:[
+    {h:"Simple shoe rules", t:`<ul><li><b>White sneakers</b> go with almost any casual outfit.</li>
+      <li><b>Brown or tan leather</b> goes with blues, greys, khaki, beige, olive and white.</li>
+      <li><b>Black leather</b> goes with black, charcoal and grey. It's the formal choice.</li>
+      <li>Avoid <b>brown shoes with black trousers</b>, and black shoes with light, warm trousers like khaki.</li>
+      <li>Match your <b>belt to your shoes</b>: brown with brown, black with black.</li></ul>`,
+     q:{ask:"Black trousers. Which shoes?", o:[{sw:"#141416",l:"Black leather"},{sw:"#a8703f",l:"Tan leather"},{sw:"#6b4226",l:"Brown leather"}], a:0, why:"Black trousers want black shoes (or white sneakers when casual)."}},
+    {h:"Belt check", t:`<p>You're wearing brown leather shoes.</p>`,
+     q:{ask:"Which belt?", o:["Brown leather","Black leather","Bright red"], a:0, why:"Belt and shoes should match in colour."}},
+  ]},
+  {id:"l14", title:"Prints and patterns", sub:"Stripes, checks and florals", pages:[
+    {h:"Pick a colour from the print", t:`<p>With a patterned shirt, look at the colours inside the pattern. Your trousers should be a neutral, or repeat one of the <b>quieter</b> colours from the print.</p>
+      <p>Wear <b>one pattern at a time</b> as a beginner, with plain pieces around it. A checked shirt with plain chinos looks calm; a checked shirt with patterned trousers fights.</p>`,
+     q:{ask:"You wear a navy and white striped T-shirt. Best trousers?", o:["Khaki chinos","Checked trousers","Bright red trousers"], a:0, why:"Plain, neutral trousers let the stripes be the one pattern. Khaki sits nicely with navy."}},
+  ]},
+  {id:"l15", title:"Common mistakes", sub:"What to avoid", pages:[
+    {h:"Five things to skip", t:`<ul><li><b>Navy with black</b>: close enough to look like you got dressed in the dark.</li>
+      <li><b>Almost-matching shades</b>: two navies, two beiges or two greys that aren't quite the same.</li>
+      <li><b>Two loud colours</b>: red with green, or orange with purple, reads as a costume.</li>
+      <li><b>Too pale all over</b>: light grey top with light-wash jeans looks washed out.</li>
+      <li><b>Brown shoes with black trousers</b>.</li></ul>
+      <p>None of these is a law. Stylish people break them on purpose. They're just the mistakes that look accidental.</p>`,
+     q:{ask:"Which one is the mistake?", o:[{pair:[T("navy"),B("black")],l:"Navy top + black jeans"},{pair:[T("white"),B("black")],l:"White top + black jeans"},{pair:[T("olive"),B("dark_denim")],l:"Olive top + dark jeans"}], a:0, why:"Navy and black are too close but not the same."}},
+  ]},
+ ]},
+ {group:"Level 4 · Colours that suit you", items:[
+  {id:"l16", title:"Skin undertones", sub:"Warm, cool or neutral", pages:[
+    {h:"Undertone is not skin colour", t:`<p>Every skin tone, from very fair to very deep, has an <b>undertone</b>: the subtle colour underneath the surface.</p>
+      <ul><li><b>Warm</b>: golden, peachy or olive hints.</li><li><b>Cool</b>: pink, red or bluish hints.</li><li><b>Neutral</b>: a mix of both.</li></ul>
+      <p>Undertone only changes which <b>shades</b> look best close to your face, like your shirt or T-shirt. It's a guide, not a rule: anyone can wear any colour.</p>`},
+    {h:"Find yours", t:`<p>Answer these in natural daylight, without filters. Pick the closest answer.</p>`, w:"undertone"},
+  ]},
+  {id:"l17", title:"Colours for your undertone", sub:"Near the face matters most", pages:[
+    {h:"What tends to suit each", t:`<ul><li><b>Warm</b>: earthy and golden colours. Olive, rust, mustard, cream, camel, warm brown, coral, forest green.</li>
+      <li><b>Cool</b>: blue-based colours. Navy, royal blue, light blue, pure white, grey, lavender, burgundy, emerald.</li>
+      <li><b>Neutral</b>: most colours work, especially in-between shades like teal, dusty pink, jade and soft white.</li></ul>
+      <p>Your trousers and shoes are far from your face, so they matter much less.</p>`, w:"utpalette"},
+    {h:"Contrast with your own colouring", t:`<p>Look at the difference between your skin, hair and eyes. If it's big (for example deep skin with very light clothes nearby, or very fair skin with dark hair), you can wear <b>high-contrast</b> outfits like black and white well. If your own colouring is softer, slightly gentler contrasts often look better.</p>
+      <p>White and cream are a good test: whichever makes your face look brighter in a mirror is your better white.</p>`,
+     q:{ask:"Which piece does undertone affect most?", o:["Your shirt or T-shirt","Your shoes","Your socks"], a:0, why:"Colours near your face reflect onto it, so the top matters most."}},
+  ]},
+  {id:"l18", title:"Final quiz", sub:"Put it all together", pages:[
+    {h:"Question 1 of 5", t:"", q:{ask:"Dark indigo jeans. Which top is the classic pick?", o:[{pair:[T("white"),B("dark_denim")],l:"White"},{pair:[T("navy"),B("dark_denim")],l:"Navy"},{pair:[T("royal"),B("dark_denim")],l:"Royal blue"}], a:0, why:"White over dark denim is maximum contrast and always clean."}},
+    {h:"Question 2 of 5", t:"", q:{ask:"Olive chinos. Which top should you avoid?", o:[{pair:[T("white"),B("olive")],l:"White"},{pair:[T("red"),B("olive")],l:"Red"},{pair:[T("navy"),B("olive")],l:"Navy"}], a:1, why:"Red with green reads as a costume. White and navy are safe."}},
+    {h:"Question 3 of 5", t:"", q:{ask:"Mustard is a muted…", o:["Yellow","Blue","Violet"], a:0, why:"Mustard is a darker, softer yellow, which is why it loves blue denim (its near opposite)."}},
+    {h:"Question 4 of 5", t:"", q:{ask:"In 60-30-10, which part is the accent?", o:["The trousers","The shirt","Shoes, watch or cap"], a:2, why:"The 10% accent is the small stuff."}},
+    {h:"Question 5 of 5", t:"", q:{ask:"Khaki chinos and brown leather shoes. Which top?", o:[{pair:[T("navy"),B("khaki")],l:"Navy"},{pair:[T("beige"),B("khaki")],l:"Beige"},{pair:[T("mustard"),B("khaki")],l:"Mustard"}], a:0, why:"Navy gives contrast and sits across the wheel from khaki's sandy colour. Beige and mustard are too close to khaki."}},
+  ]},
+ ]},
+];
+
+/* undertone tests */
+const UT_QS = [
+  {q:"Look at the veins on the inside of your wrist.", o:[["Greenish","w"],["Blue or purple","c"],["Hard to tell, or both","n"]]},
+  {q:"Which jewellery looks better on your skin?", o:[["Gold","w"],["Silver","c"],["Both look fine","n"]]},
+  {q:"Hold a pure white and a cream cloth near your face. Which looks better?", o:[["Cream","w"],["Pure white","c"],["Both look similar","n"]]},
+  {q:"In strong sun, your skin usually…", o:[["Tans easily, rarely burns","w"],["Burns or goes pink first","c"],["A bit of both","n"]]},
+];
+const UT_INFO = {
+  w:{n:"Warm", txt:"Earthy, golden colours tend to glow on you.", cols:["cream","beige","mustard","rust","olive","forest","brown","maroon","teal"]},
+  c:{n:"Cool", txt:"Blue-based colours and crisp white tend to look fresh on you.", cols:["white","lightblue","pink","lavender","lightgrey","royal","navy","charcoal","maroon"]},
+  n:{n:"Neutral", txt:"Most colours work on you. In-between shades are especially easy.", cols:["teal","maroon","red","white","cream","lightblue","olive","navy","pink"]},
+};
+
+/* ---------- small helpers ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("cw:"+k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("cw:"+k, JSON.stringify(v)); }catch(e){} }
+};
+const topById = id => TOPS.find(c=>c.id===id);
+const botById = id => BOTTOMS.find(c=>c.id===id);
+const shoeById = id => SHOES.find(c=>c.id===id);
+const lc = s => s.charAt(0).toLowerCase() + s.slice(1);
+
+function hexToHsl(hex){
+  const n = parseInt(hex.slice(1),16); let r=(n>>16&255)/255, g=(n>>8&255)/255, b=(n&255)/255;
+  const mx=Math.max(r,g,b), mn=Math.min(r,g,b); let h=0, s=0; const l=(mx+mn)/2;
+  if(mx!==mn){ const d=mx-mn; s = l>.5 ? d/(2-mx-mn) : d/(mx+mn);
+    h = mx===r ? (g-b)/d+(g<b?6:0) : mx===g ? (b-r)/d+2 : (r-g)/d+4; h*=60; }
+  return {h, s:s*100, l:l*100};
+}
+// perceived lightness, good enough for "is this light or dark"
+function lum(hex){ const n=parseInt(hex.slice(1),16); return (0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255))/2.55; }
+
+let toastTimer;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.hidden=true, 2200); }
+
+/* ---------- flat-lay drawing: top, trousers, shoes ---------- */
+function flatlay(topHex, botHex, shoeHex, o={}){
+  const edge = "var(--edge)";
+  const denim = o.denim ? `<path d="M58 140 L142 140 L148 300 L110 300 L100 186 L90 300 L52 300 Z" fill="url(#denim)"/>` : "";
+  return `<svg class="lay ${o.cls||""}" viewBox="0 0 200 350" role="img" aria-label="${esc(o.label||"Outfit")}">
+    <path d="M72 14 L50 20 L16 44 L31 74 L52 63 L52 134 L148 134 L148 63 L169 74 L184 44 L150 20 L128 14 Q100 38 72 14 Z" fill="${topHex}" stroke="${edge}" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M72 14 Q100 38 128 14" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="2"/>
+    <path d="M58 140 L142 140 L148 300 L110 300 L100 186 L90 300 L52 300 Z" fill="${botHex}" stroke="${edge}" stroke-width="1.5" stroke-linejoin="round"/>
+    ${denim}
+    <path d="M58 150 L142 150" stroke="rgba(0,0,0,.15)" stroke-width="2"/>
+    ${shoeHex ? `<path d="M46 312 h40 q8 0 10 8 v6 q0 6 -6 6 h-50 q-6 0 -6 -6 q0 -8 12 -14 z" fill="${shoeHex}" stroke="${edge}" stroke-width="1.5"/>
+    <path d="M154 312 h-40 q-8 0 -10 8 v6 q0 6 6 6 h50 q6 0 6 -6 q0 -8 -12 -14 z" fill="${shoeHex}" stroke="${edge}" stroke-width="1.5"/>` : ""}
+  </svg>`;
+}
+function pairSw(top, bot){ return `<span class="pairsw"><i style="background:${top}"></i><i style="background:${bot}"></i></span>`; }
+
+/* ---------- matching logic ---------- */
+function pairRating(topId, botId){
+  const m = MATCH[botId];
+  if(m.g[topId]) return {r:"g", code:m.g[topId]};
+  if(m.x[topId]) return {r:"x", code:m.x[topId]};
+  return {r:"o", code:""};
+}
+function pairWhy(topId, botId){
+  const t = topById(topId), b = botById(botId), {r, code} = pairRating(topId, botId);
+  const tn = lc(t.n), bn = lc(b.n);
+  switch(code){
+    case "C": return lum(t.hex) > lum(b.hex)
+      ? `A ${tn} top over ${bn} gives clear light-and-dark contrast, which looks sharp.`
+      : `A dark ${tn} top with light ${bn} is still clear contrast, just more relaxed.`;
+    case "N": return `The ${bn} act as a neutral, so the ${tn} top gets to be the star.`;
+    case "NN": return "Two neutrals: calm and safe. Add some life with your shoes, a watch or a cap.";
+    case "CO": return "These sit across the colour wheel, so each makes the other stand out. Because both are muted, it's easy to wear.";
+    case "A": return "Earthy neighbours on the colour wheel blend smoothly into a relaxed look.";
+    case "M": return "Same colour family in a light and a dark shade: tonal, neat and easy.";
+    case "MB": return "All black, head to toe: simple and sleek. White sneakers or a watch will lift it.";
+    case "XC": return "Too close in colour without matching, so it looks like a mistake rather than a choice.";
+    case "XNB": return "Navy and black are close enough to look like you got dressed in the dark.";
+    case "XD": return "Almost the same blue as the jeans, so the top and bottom blur together.";
+    case "XW": return "Both are pale and close in tone, so the outfit looks washed out.";
+    case "XM": return "Dark and murky together, with little contrast. The colours muddy each other.";
+    case "XL": return "Red with green reads as a costume. Keep one bold colour at a time.";
+    case "XWW": return "Two whites that don't match make one of them look dirty.";
+  }
+  const lt = lum(t.hex), lb = lum(b.hex);
+  if(lt < 40 && lb < 40) return "It works, but both are dark, so it's a little low on contrast.";
+  if(lt > 70 && lb > 70) return "It works, but both are light. Darker shoes will anchor it.";
+  return "It works. Not the strongest pair, but nothing clashes.";
+}
+function shoeRating(shoeId, botId){
+  const m = SHOE_MATCH[shoeId];
+  if(m.g === "*" || m.g.includes(botId)) return "g";
+  if(m.x.includes(botId)) return "x";
+  return "o";
+}
+function shoeWhy(shoeId, botId){ const r = shoeRating(shoeId, botId); const w = SHOE_WHY[shoeId]; return w[r] || w.g; }
+function goodShoes(botId){ return SHOES.filter(s => shoeRating(s.id, botId)==="g"); }
+const VERDICT = {g:"Great match", o:"Okay", x:"Avoid"};
+
+/* undertone */
+function myUT(){ return store.get("ut", null); }
+function suitsMe(topId){ const u = myUT(); if(!u) return false; return UT_INFO[u].cols.includes(topId); }
+
+/* owned colours */
+function owned(){ return store.get("owned", {tops:[], bottoms:[], shoes:[]}); }
+function toggleOwned(kind, id){
+  const o = owned(); const arr = o[kind] || (o[kind]=[]);
+  const i = arr.indexOf(id); if(i>=0) arr.splice(i,1); else arr.push(id);
+  store.set("owned", o); return i<0;
+}
+function isOwned(kind, id){ return (owned()[kind]||[]).includes(id); }
+
+/* ---------- navigation ---------- */
+let current = "match";
+function show(view){
+  current = view;
+  $$("main > section").forEach(s => s.hidden = s.id !== "view-"+view);
+  $$(".nav button").forEach(b => b.setAttribute("aria-current", (b.dataset.view===view || (view==="lesson" && b.dataset.view==="learn")) ? "page" : "false"));
+  ({match:renderMatch, learn:renderLearn, outfit:renderOutfit, wardrobe:renderWardrobe}[view]||(()=>{}))();
+  window.scrollTo({top:0});
+}
+$$(".nav button").forEach(b => b.addEventListener("click", () => show(b.dataset.view)));
+
+/* ---------- MATCH ---------- */
+const M = {mode:"top", sel:null, partner:null, shoe:null};
+function renderMatch(){
+  const v = $("#view-match");
+  const list = M.mode==="top" ? TOPS : BOTTOMS;
+  const kind = M.mode==="top" ? "tops" : "bottoms";
+  v.innerHTML = `
+    <p class="intro">Pick a colour you have, or one you're thinking of buying. You'll see what goes with it, what's okay, and what to avoid, with the reason.</p>
+    <div class="seg" role="group" aria-label="What do you have?">
+      <button data-mode="top" aria-pressed="${M.mode==="top"}">I have a shirt or T-shirt</button>
+      <button data-mode="bottom" aria-pressed="${M.mode==="bottom"}">I have trousers or jeans</button>
+    </div>
+    <div class="swgrid" id="mgrid">${list.map(c => `
+      <button class="swbtn" data-id="${c.id}" aria-pressed="${M.sel===c.id}">
+        <span class="sw" style="background:${c.hex}"></span>${esc(c.n)}
+        ${isOwned(kind,c.id) ? `<span class="tag">Yours</span>` : (M.mode==="top" && suitsMe(c.id) ? `<span class="tag">★</span>` : "")}
+      </button>`).join("")}</div>
+    <div id="mresult"></div>`;
+  $$(".seg button", v).forEach(b => b.onclick = () => { if(M.mode!==b.dataset.mode){ M.mode=b.dataset.mode; M.sel=null; M.partner=null; M.shoe=null; renderMatch(); } });
+  $$("#mgrid .swbtn", v).forEach(b => b.onclick = () => { M.sel=b.dataset.id; M.partner=null; M.shoe=null; renderMatch(); $("#mresult").scrollIntoView({behavior:"smooth", block:"start"}); });
+  if(M.sel) renderMatchResult();
+  else $("#mresult").innerHTML = myUT() ? `<p class="small muted">★ marks tops that tend to suit your ${UT_INFO[myUT()].n.toLowerCase()} undertone.</p>` : `<p class="small muted">Tip: do the Skin undertones lesson and tops that suit you get a ★.</p>`;
+}
+function renderMatchResult(){
+  const isTop = M.mode==="top";
+  const me = isTop ? topById(M.sel) : botById(M.sel);
+  const partners = isTop ? BOTTOMS : TOPS;
+  const rate = p => isTop ? pairRating(M.sel, p.id) : pairRating(p.id, M.sel);
+  const groups = {g:[], o:[], x:[]};
+  partners.forEach(p => groups[rate(p).r].push(p));
+  // sort great list: owned first, then suits-me
+  const pk = isTop ? "bottoms" : "tops";
+  groups.g.sort((a,b) => (isOwned(pk,b.id)-isOwned(pk,a.id)) || ((!isTop && suitsMe(b.id)) - (!isTop && suitsMe(a.id))));
+  if(!M.partner) M.partner = (groups.g[0] || groups.o[0]).id;
+  const p = partners.find(x => x.id===M.partner);
+  const topId = isTop ? M.sel : p.id, botId = isTop ? p.id : M.sel;
+  const t = topById(topId), b = botById(botId);
+  const r = pairRating(topId, botId).r;
+  const shoes = goodShoes(botId);
+  if(!M.shoe || shoeRating(M.shoe, botId)==="x") M.shoe = shoes.find(s => isOwned("shoes", s.id))?.id || "white_snk";
+  const s = shoeById(M.shoe);
+  const kind = isTop ? "tops" : "bottoms";
+  const chip = (c, r) => `<button class="mchip" data-p="${c.id}" aria-pressed="${c.id===M.partner}"><span class="sw" style="background:${c.hex}"></span>${esc(c.n)}${isOwned(pk,c.id)?" · yours":""}${(!isTop && suitsMe(c.id))?" ★":""}</button>`;
+  const what = isTop ? "trousers" : "tops";
+  $("#mresult").innerHTML = `<div class="panel result">
+    <div>${flatlay(t.hex, b.hex, s.hex, {cls:"lg", denim:b.denim, label:`${t.n} top, ${b.n}, ${s.n}`})}
+      <div class="laycap">${esc(t.n)} top<br>${esc(b.n)}<br>${esc(s.n)}</div></div>
+    <div>
+      <h3 style="font-size:18px;margin-bottom:4px">${esc(me.n)} ${isTop ? "shirt or T-shirt" : ""}</h3>
+      <button class="chip own" id="ownBtn">${isOwned(kind, me.id) ? "✓ In my colours" : "+ I own this"}</button>
+      <div style="margin-top:14px"><span class="verdict ${r}">${VERDICT[r]}</span> <b>${esc(isTop ? b.n : t.n)}</b></div>
+      <div class="why">${esc(pairWhy(topId, botId))}</div>
+      <div class="mlist"><h4><span class="dot" style="background:var(--ok)"></span>Great ${what} (${groups.g.length})</h4><div class="mchips">${groups.g.map(c=>chip(c)).join("") || '<span class="muted small">None</span>'}</div></div>
+      <div class="mlist"><h4><span class="dot" style="background:var(--warn)"></span>Okay (${groups.o.length})</h4><div class="mchips">${groups.o.map(c=>chip(c)).join("") || '<span class="muted small">None</span>'}</div></div>
+      <div class="mlist"><h4><span class="dot" style="background:var(--bad)"></span>Avoid (${groups.x.length})</h4><div class="mchips">${groups.x.map(c=>chip(c)).join("") || '<span class="muted small">Nothing to avoid here</span>'}</div></div>
+      <div class="mlist"><h4>Shoes for ${esc(lc(b.n))}</h4><div class="mchips">${SHOES.map(sh => `<button class="mchip" data-shoe="${sh.id}" aria-pressed="${sh.id===M.shoe}"><span class="sw" style="background:${sh.hex}"></span>${esc(sh.n)}${shoeRating(sh.id,botId)==="x"?" ✕":shoeRating(sh.id,botId)==="g"?" ✓":""}</button>`).join("")}</div>
+        <div class="why">${esc(shoeWhy(M.shoe, botId))} Match your belt to your shoes.</div></div>
+    </div></div>`;
+  $$("#mresult [data-p]").forEach(c => c.onclick = () => { M.partner = c.dataset.p; renderMatchResult(); });
+  $$("#mresult [data-shoe]").forEach(c => c.onclick = () => { M.shoe = c.dataset.shoe; renderMatchResult(); });
+  $("#ownBtn").onclick = () => { const on = toggleOwned(kind, me.id); toast(on ? `${me.n} added to My colours` : `${me.n} removed from My colours`); renderMatch(); };
+}
+
+/* ---------- OUTFIT BUILDER ---------- */
+const O = store.get("outfit", {t:"white", b:"dark_denim", s:"white_snk"});
+function renderOutfit(){
+  const v = $("#view-outfit");
+  const t = topById(O.t), b = botById(O.b), s = shoeById(O.s);
+  const pr = pairRating(O.t, O.b).r, sr = shoeRating(O.s, O.b);
+  const overall = (pr==="x"||sr==="x") ? "x" : (pr==="g" && sr==="g") ? "g" : "o";
+  const head = {g:"Great outfit", o:"This works", x:"Rethink one piece"}[overall];
+  const row = (list, key, label) => `<div class="mlist"><h4>${label}</h4><div class="mchips">${list.map(c => `<button class="mchip" data-k="${key}" data-id="${c.id}" aria-pressed="${O[key]===c.id}"><span class="sw" style="background:${c.hex}"></span>${esc(c.n)}</button>`).join("")}</div></div>`;
+  v.innerHTML = `<p class="intro">Build a full outfit and get a verdict on each part.</p>
+    <div class="panel result">
+      <div>${flatlay(t.hex, b.hex, s.hex, {cls:"lg", denim:b.denim, label:"Your outfit"})}</div>
+      <div>
+        <h3 style="font-size:20px;margin-bottom:8px">${head}</h3>
+        <div><span class="verdict ${pr}">${VERDICT[pr]}</span> <b>Top and trousers</b></div>
+        <div class="why">${esc(pairWhy(O.t, O.b))}</div>
+        <div><span class="verdict ${sr}">${VERDICT[sr]}</span> <b>Shoes</b></div>
+        <div class="why">${esc(shoeWhy(O.s, O.b))}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${pr!=="g" ? `<button class="btn ghost" id="fixTop">Best top for these trousers</button>` : ""}
+          ${sr!=="g" ? `<button class="btn ghost" id="fixShoe">Fix the shoes</button>` : ""}
+          <button class="btn" id="surprise">Surprise me</button>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:18px">${row(TOPS,"t","Shirt or T-shirt")}${row(BOTTOMS,"b","Trousers or jeans")}${row(SHOES,"s","Shoes")}</div>`;
+  $$("[data-k]", v).forEach(c => c.onclick = () => { O[c.dataset.k] = c.dataset.id; store.set("outfit", O); renderOutfit(); });
+  const fixTop = $("#fixTop"); if(fixTop) fixTop.onclick = () => { const g = TOPS.filter(x => pairRating(x.id, O.b).r==="g"); const pick = g.find(x=>suitsMe(x.id)) || g[0]; O.t = pick.id; store.set("outfit", O); renderOutfit(); };
+  const fixShoe = $("#fixShoe"); if(fixShoe) fixShoe.onclick = () => { const g = goodShoes(O.b); O.s = (g.find(x=>x.id!=="white_snk") || g[0]).id; store.set("outfit", O); renderOutfit(); };
+  $("#surprise").onclick = () => {
+    const b = BOTTOMS[Math.floor(Math.random()*BOTTOMS.length)];
+    const ts = TOPS.filter(x => pairRating(x.id, b.id).r==="g");
+    const ss = goodShoes(b.id);
+    O.b = b.id; O.t = ts[Math.floor(Math.random()*ts.length)].id; O.s = ss[Math.floor(Math.random()*ss.length)].id;
+    store.set("outfit", O); renderOutfit();
+  };
+}
+
+/* ---------- MY COLOURS (wardrobe) ---------- */
+function renderWardrobe(){
+  const v = $("#view-wardrobe"); const o = owned();
+  const grid = (list, kind) => `<div class="swgrid">${list.map(c => `<button class="swbtn" data-kind="${kind}" data-id="${c.id}" aria-pressed="${(o[kind]||[]).includes(c.id)}"><span class="sw" style="background:${c.hex}"></span>${esc(c.n)}</button>`).join("")}</div>`;
+  const myT = TOPS.filter(c => (o.tops||[]).includes(c.id)), myB = BOTTOMS.filter(c => (o.bottoms||[]).includes(c.id)), myS = SHOES.filter(c => (o.shoes||[]).includes(c.id));
+  // outfits you can wear now
+  const outfits = [];
+  myB.forEach(b => myT.forEach(t => { if(pairRating(t.id, b.id).r==="g"){ const sh = myS.find(s => shoeRating(s.id,b.id)==="g") || null; outfits.push({t, b, sh}); } }));
+  // what to buy next
+  const buyTops = TOPS.filter(c => !(o.tops||[]).includes(c.id)).map(c => ({c, n: myB.filter(b => pairRating(c.id,b.id).r==="g").length, s: suitsMe(c.id)?1:0})).sort((a,b) => b.n-a.n || b.s-a.s).slice(0,3);
+  const buyBots = BOTTOMS.filter(c => !(o.bottoms||[]).includes(c.id)).map(c => ({c, n: myT.filter(t => pairRating(t.id,c.id).r==="g").length})).sort((a,b) => b.n-a.n).slice(0,3);
+  const starter = ["dark_denim","navy","khaki"];
+  v.innerHTML = `<p class="intro">Tap the colours you own. You'll see the outfits you can already make, and which colour to buy next to get the most new outfits.</p>
+    <div class="panel" style="margin-bottom:16px">
+      <h3 class="sec-title">Outfits you can wear now${outfits.length ? ` (${outfits.length})` : ""}</h3>
+      ${outfits.length ? `<div class="wgrid">${outfits.slice(0,24).map(x => `<div class="wcard">${flatlay(x.t.hex, x.b.hex, x.sh ? x.sh.hex : null, {denim:x.b.denim, label:`${x.t.n} with ${x.b.n}`})}<div>${esc(x.t.n)}<br><span class="muted">${esc(x.b.n)}</span>${x.sh ? `<br><span class="muted">${esc(x.sh.n)}</span>` : ""}</div></div>`).join("")}</div>${outfits.length>24?`<p class="small muted">and ${outfits.length-24} more.</p>`:""}`
+        : `<p class="muted small">${myT.length && myB.length ? "None of your tops and trousers are a great match yet. See what to buy next below." : "Add at least one top and one pair of trousers below."}</p>`}
+    </div>
+    <div class="panel" style="margin-bottom:16px">
+      <h3 class="sec-title">What to buy next</h3>
+      ${myB.length ? buyTops.map(x => `<div class="buy"><span class="sw lg" style="background:${x.c.hex}"></span><div><b>${esc(x.c.n)} top</b>${x.s?" ★":""}<br><span class="small muted">Great with ${x.n} of your trousers</span></div></div>`).join("")
+        : `<div class="buy"><div><b>Start with trousers.</b><br><span class="small muted">The most useful first three: ${starter.map(id=>lc(botById(id).n)).join(", ")}. They go with almost every top.</span></div></div>`}
+      ${myT.length ? buyBots.map(x => `<div class="buy"><span class="sw lg" style="background:${x.c.hex}"></span><div><b>${esc(x.c.n)}</b><br><span class="small muted">Great with ${x.n} of your tops</span></div></div>`).join("") : ""}
+    </div>
+    <h3 class="sec-title">My shirts and T-shirts</h3>${grid(TOPS,"tops")}
+    <h3 class="sec-title">My trousers and jeans</h3>${grid(BOTTOMS,"bottoms")}
+    <h3 class="sec-title">My shoes</h3>${grid(SHOES,"shoes")}`;
+  $$("[data-kind]", v).forEach(btn => btn.onclick = () => { toggleOwned(btn.dataset.kind, btn.dataset.id); const y = window.scrollY; renderWardrobe(); window.scrollTo({top:y}); });
+}
+
+/* ---------- LEARN ---------- */
+const allLessons = () => LESSONS.flatMap(g => g.items);
+function stars(n){ return `<span class="stars" aria-label="${n} of 3 stars">${[1,2,3].map(i => i<=n ? "★" : '<span class="off">★</span>').join("")}</span>`; }
+function renderLearn(){
+  const v = $("#view-learn"); const done = store.get("done", {});
+  const all = allLessons(); const count = all.filter(l => done[l.id]).length;
+  const next = all.find(l => !done[l.id]);
+  let n = 0;
+  v.innerHTML = `<p class="intro">Short lessons, one idea at a time. Each ends with a quick question. Do them in order: each one builds on the last.</p>
+    <div class="overall"><b>${count} of ${all.length} done</b><div class="bar"><i style="width:${Math.round(100*count/all.length)}%"></i></div></div>
+    ${LESSONS.map(g => `<div class="group"><h2 class="sec-title">${esc(g.group)}</h2><div class="cards">${g.items.map(l => { n++; return `
+      <button class="card${next && next.id===l.id ? " next" : ""}" data-l="${l.id}">
+        <div class="row"><span class="num">${String(n).padStart(2,"0")}</span>${done[l.id] ? stars(done[l.id]) : (next && next.id===l.id ? '<span class="upnext">Up next</span>' : "")}</div>
+        <h3>${esc(l.title)}</h3><p>${esc(l.sub)}</p></button>`; }).join("")}</div></div>`).join("")}`;
+  $$("[data-l]", v).forEach(b => b.onclick = () => openLesson(b.dataset.l));
+}
+
+const L = {lesson:null, page:0, mistakes:0, solved:{}};
+function openLesson(id){
+  L.lesson = allLessons().find(l => l.id===id); L.page = 0; L.mistakes = 0; L.solved = {};
+  show("lesson"); renderLesson();
+}
+function renderLesson(){
+  const v = $("#view-lesson"); const l = L.lesson; const pg = l.pages[L.page];
+  const last = L.page === l.pages.length-1;
+  const locked = pg.q && !L.solved[L.page];
+  v.innerHTML = `<div class="stage-head"><button class="back" id="lBack">← Lessons</button><h2>${esc(l.title)}</h2><span class="muted small">${L.page+1} / ${l.pages.length}</span></div>
+    <div class="steps">${l.pages.map((_,i) => `<i class="${i<=L.page ? "on" : ""}"></i>`).join("")}</div>
+    <div class="page">
+      <h3>${esc(pg.h)}</h3>
+      <div class="txt">${pg.t||""}</div>
+      ${pg.w ? `<div class="widget" id="widget"></div>` : ""}
+      ${pg.q ? `<div class="quiz"><div class="ask">${esc(pg.q.ask)}</div><div class="opts">${pg.q.o.map((op,i) => {
+          const lab = typeof op==="string" ? op : op.l;
+          const vis = typeof op==="string" ? "" : op.pair ? pairSw(op.pair[0], op.pair[1]) : `<span class="sw" style="background:${op.sw}"></span>`;
+          const solvedRight = L.solved[L.page] && i===pg.q.a;
+          return `<button class="opt${solvedRight?" right":""}" data-i="${i}" ${L.solved[L.page]?"disabled":""}>${vis}<span>${esc(lab)}</span></button>`; }).join("")}</div>
+        <div id="fb">${L.solved[L.page] ? `<div class="feedback good"><b>Right.</b> ${esc(pg.q.why)}</div>` : ""}</div></div>` : ""}
+    </div>
+    <div class="navrow">
+      <button class="btn ghost" id="lPrev" ${L.page===0?"disabled":""}>Back</button>
+      <button class="btn" id="lNext" ${locked?"disabled":""}>${last ? "Finish" : "Next"}</button>
+    </div>`;
+  if(pg.w) mountWidget($("#widget"), pg.w);
+  $("#lBack").onclick = () => show("learn");
+  $("#lPrev").onclick = () => { if(L.page>0){ L.page--; renderLesson(); window.scrollTo({top:0}); } };
+  $("#lNext").onclick = () => { if(last) finishLesson(); else { L.page++; renderLesson(); window.scrollTo({top:0}); } };
+  if(pg.q && !L.solved[L.page]) $$(".opt", v).forEach(b => b.onclick = () => {
+    const i = +b.dataset.i;
+    if(i === pg.q.a){
+      L.solved[L.page] = true; renderLesson();
+    } else {
+      L.mistakes++; b.classList.add("wrong"); b.disabled = true;
+      $("#fb").innerHTML = `<div class="feedback bad"><b>Not quite.</b> Have another look and try again.</div>`;
+    }
+  });
+}
+function finishLesson(){
+  const l = L.lesson; const got = L.mistakes===0 ? 3 : L.mistakes===1 ? 2 : 1;
+  const done = store.get("done", {}); done[l.id] = Math.max(done[l.id]||0, got); store.set("done", done);
+  const all = allLessons(); const idx = all.findIndex(x => x.id===l.id); const nxt = all[idx+1];
+  $("#view-lesson").innerHTML = `<div class="page" style="text-align:center;padding:36px 20px">
+    <div style="font-size:34px">${stars(got)}</div>
+    <h3 style="margin:10px 0 6px">${esc(l.title)}: done</h3>
+    <p class="muted">${got===3 ? "No mistakes. Nicely done." : got===2 ? "One slip. Good work." : "You got there. Try it again any time for three stars."}</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px">
+      <button class="btn ghost" id="fAgain">Try again</button>
+      <button class="btn ghost" id="fList">All lessons</button>
+      ${nxt ? `<button class="btn" id="fNext">Next: ${esc(nxt.title)}</button>` : `<button class="btn" id="fMatch">Try the matcher</button>`}
+    </div></div>`;
+  $("#fAgain").onclick = () => openLesson(l.id);
+  $("#fList").onclick = () => show("learn");
+  if(nxt) $("#fNext").onclick = () => openLesson(nxt.id); else $("#fMatch").onclick = () => show("match");
+}
+
+/* ---------- lesson widgets ---------- */
+function mountWidget(box, name){
+  const [kind, mode] = name.split(":");
+  ({hsl:wHsl, wheel:(b)=>wWheel(b, mode), contrast:wContrast, mono:wMono, neutrals:wNeutrals, rule:wRule, undertone:wUndertone, utpalette:wUtPalette}[kind])(box);
+}
+// map an HSL hue (0-360, light-based) to the nearest painter's-wheel name
+function approxHue(h){
+  const stops = [[0,"Red"],[15,"Red-orange"],[30,"Orange"],[42,"Yellow-orange"],[55,"Yellow"],[80,"Yellow-green"],[125,"Green"],[175,"Blue-green"],[215,"Blue"],[245,"Blue-violet"],[275,"Violet"],[320,"Red-violet"],[350,"Red"]];
+  let best = stops[0]; for(const s of stops){ if(Math.abs(h - s[0]) < Math.abs(h - best[0])) best = s; } return best[1];
+}
+function wHsl(box){
+  const st = {h:215, s:55, l:35};
+  box.innerHTML = `<div class="bigsw" id="hs"></div>
+    <div class="sl"><label for="sh">Hue</label><input id="sh" type="range" min="0" max="359" value="${st.h}"><output id="oh"></output></div>
+    <div class="sl"><label for="sl">Value</label><input id="sl" type="range" min="8" max="92" value="${st.l}"><output id="ol"></output></div>
+    <div class="sl"><label for="ss">Saturation</label><input id="ss" type="range" min="0" max="100" value="${st.s}"><output id="os"></output></div>`;
+  const upd = () => {
+    st.h=+$("#sh",box).value; st.l=+$("#sl",box).value; st.s=+$("#ss",box).value;
+    const c = `hsl(${st.h} ${st.s}% ${st.l}%)`; const sw = $("#hs",box);
+    sw.style.background = c; sw.style.color = st.l>55 ? "#1a1917" : "#ffffff";
+    const nm = st.s<12 ? "Grey" : approxHue(st.h);
+    const val = st.l<30 ? "dark" : st.l<62 ? "mid" : "light";
+    const sat = st.s<12 ? "no colour" : st.s<40 ? "muted" : st.s<70 ? "medium" : "bright";
+    sw.textContent = `${val[0].toUpperCase()+val.slice(1)}, ${sat} ${nm.toLowerCase()}`;
+    $("#oh",box).textContent = nm; $("#ol",box).textContent = val; $("#os",box).textContent = sat;
+  };
+  $$("input", box).forEach(i => i.addEventListener("input", upd)); upd();
+}
+function arcPath(i, r1, r2, c=150){
+  const a0 = (i*30 - 105) * Math.PI/180, a1 = (i*30 - 75) * Math.PI/180;
+  const p = (r,a) => `${(c + r*Math.cos(a)).toFixed(2)} ${(c + r*Math.sin(a)).toFixed(2)}`;
+  return `M${p(r2,a0)} A${r2} ${r2} 0 0 1 ${p(r2,a1)} L${p(r1,a1)} A${r1} ${r1} 0 0 0 ${p(r1,a0)} Z`;
+}
+function wWheel(box, mode){
+  let sel = 8;
+  const tempCol = {warm:"#e8732c", cool:"#2f6fd0", between:"#9a9a9a"};
+  box.innerHTML = `<div class="wheelbox">
+    <svg class="wheel" viewBox="0 0 300 300" role="group" aria-label="Colour wheel">
+      ${mode==="temp" ? WHEEL.map((w,i) => `<path d="${arcPath(i,134,146)}" fill="${tempCol[w.temp]}" style="pointer-events:none"/>`).join("") : ""}
+      ${WHEEL.map((w,i) => `<path d="${arcPath(i,58,128)}" fill="${w.hex}" data-i="${i}" tabindex="0" role="button" aria-label="${w.n}"/>`).join("")}
+      <text x="150" y="155" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="currentColor" id="wc"></text>
+    </svg><div class="wheelinfo" id="wi"></div></div>`;
+  const pills = ids => `<div class="pillrow">${ids.map(i => `<span class="pill"><span class="sw" style="background:${WHEEL[i].hex}"></span>${WHEEL[i].n}</span>`).join("")}</div>`;
+  const upd = () => {
+    const w = WHEEL[sel];
+    let hi = null, info = "";
+    if(mode==="basic"){ info = `<div class="big">${w.n}</div><div><b>${w.kind}</b> colour${w.mix ? `, made from ${w.mix}` : ", it can't be mixed from others"}.</div><p class="small muted" style="margin-top:8px">Tap another slice.</p>`; }
+    if(mode==="temp"){ hi = WHEEL.map((x,i)=>i).filter(i => WHEEL[i].temp===w.temp); info = `<div class="big">${w.n}</div><div>${w.temp==="between" ? "Sits <b>between</b> warm and cool" : `A <b>${w.temp}</b> colour`}.</div><p class="small muted" style="margin-top:8px">Orange ring: warm side. Blue ring: cool side.</p>`; }
+    if(mode==="comp"){ const o=(sel+6)%12; hi=[sel,o]; info = `<div class="big">Opposites</div>${pills(hi)}<p class="small muted">These sit straight across the wheel.</p>`; }
+    if(mode==="analog"){ hi=[(sel+11)%12, sel, (sel+1)%12]; info = `<div class="big">Neighbours</div>${pills(hi)}<p class="small muted">Side by side, so they blend.</p>`; }
+    if(mode==="triad"){ hi=[sel,(sel+4)%12,(sel+8)%12]; info = `<div class="big">Triad</div>${pills(hi)}<p class="small muted">Three colours, evenly spaced.</p>`; }
+    $$(".wheel path[data-i]", box).forEach(p => { const i=+p.dataset.i; p.classList.toggle("sel", i===sel); p.classList.toggle("dim", !!hi && !hi.includes(i)); });
+    $("#wc",box).textContent = w.n; $("#wi",box).innerHTML = info;
+  };
+  $$(".wheel path[data-i]", box).forEach(p => { const go = () => { sel=+p.dataset.i; upd(); }; p.addEventListener("click", go); p.addEventListener("keydown", e => { if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); });
+  upd();
+}
+function wContrast(box){
+  box.innerHTML = `<div class="lays" id="cl">
+    <div>${flatlay(T("beige"), B("khaki"), "#a8703f", {label:"Low contrast outfit"})}<div class="laycap">Low contrast<br>beige + khaki</div></div>
+    <div>${flatlay(T("white"), B("navy"), "#6b4226", {label:"High contrast outfit"})}<div class="laycap">High contrast<br>white + navy</div></div>
+    <div>${flatlay(T("maroon"), B("grey"), "#141416", {label:"Medium contrast outfit"})}<div class="laycap">Medium contrast<br>maroon + grey</div></div>
+  </div><button class="btn ghost" id="gbtn" style="margin-top:10px">Show in black and white</button>`;
+  $("#gbtn",box).onclick = e => { const on = $("#cl",box).classList.toggle("gray"); e.target.textContent = on ? "Show in colour" : "Show in black and white"; };
+}
+function wMono(box){
+  box.innerHTML = `<div class="sl"><label for="mh">Hue</label><input id="mh" type="range" min="0" max="359" value="215"><output id="mo"></output></div>
+    <div class="pillrow" id="ms" style="gap:4px"></div><div class="lays" id="ml"></div>`;
+  const upd = () => {
+    const h = +$("#mh",box).value; const s = 38;
+    const shades = [20,32,46,62,80].map(l => `hsl(${h} ${s}% ${l}%)`);
+    $("#mo",box).textContent = approxHue(h);
+    $("#ms",box).innerHTML = shades.map(c => `<span class="sw lg" style="background:${c}"></span>`).join("");
+    $("#ml",box).innerHTML = `<div>${flatlay(shades[3], shades[0], "#f4f4f1", {label:"Light top, dark trousers"})}<div class="laycap">Light top, dark bottom</div></div>
+      <div>${flatlay(shades[1], shades[4], "#6b4226", {label:"Dark top, light trousers"})}<div class="laycap">Dark top, light bottom</div></div>`;
+  };
+  $("#mh",box).addEventListener("input", upd); upd();
+}
+function wNeutrals(box){
+  const neutrals = [["White",T("white")],["Cream",T("cream")],["Beige",B("beige")],["Khaki",B("khaki")],["Grey",B("grey")],["Charcoal",B("charcoal")],["Black",B("black")],["Navy",B("navy")],["Brown",B("brown")],["Olive",B("olive")],["Denim",B("dark_denim")]];
+  const bold = [["Red",T("red")],["Mustard",T("mustard")],["Teal",T("teal")],["Pink",T("pink")],["Royal blue",T("royal")],["Rust",T("rust")]];
+  let pick = 0;
+  box.innerHTML = `<div class="mchips" id="nb"></div><div class="wgrid" id="ng" style="margin-top:12px"></div>`;
+  const upd = () => {
+    $("#nb",box).innerHTML = bold.map((b,i) => `<button class="mchip" data-i="${i}" aria-pressed="${i===pick}"><span class="sw" style="background:${b[1]}"></span>${b[0]}</button>`).join("");
+    $("#ng",box).innerHTML = neutrals.map(n => `<div class="wcard"><div style="display:flex;justify-content:center">${pairSw(bold[pick][1], n[1]).replace('class="pairsw"','class="pairsw" style="width:56px;height:64px"')}</div><div style="margin-top:6px">${n[0]}</div></div>`).join("");
+    $$("#nb .mchip",box).forEach(b => b.onclick = () => { pick=+b.dataset.i; upd(); });
+  };
+  upd();
+}
+function wRule(box){
+  const mains = [["Navy",B("navy")],["Dark jeans",B("dark_denim")],["Charcoal",B("charcoal")],["Khaki",B("khaki")]];
+  const seconds = [["White",T("white")],["Light blue",T("lightblue")],["Olive",T("olive")],["Maroon",T("maroon")]];
+  const accents = [["Brown",SHOES[2].hex],["White",SHOES[0].hex],["Tan",SHOES[3].hex],["Black",SHOES[4].hex]];
+  const st = {m:0, s:0, a:0};
+  box.innerHTML = `<div class="result" style="grid-template-columns:auto 1fr"><div id="rl"></div><div>
+    <div class="bar" style="height:22px;display:flex;border-radius:8px;margin-bottom:12px" id="rb"></div>
+    <div id="rc"></div></div></div>`;
+  const row = (arr, key, label) => `<div class="mlist"><h4>${label}</h4><div class="mchips">${arr.map((x,i) => `<button class="mchip" data-k="${key}" data-i="${i}" aria-pressed="${st[key]===i}"><span class="sw" style="background:${x[1]}"></span>${x[0]}</button>`).join("")}</div></div>`;
+  const upd = () => {
+    const m = mains[st.m][1], s = seconds[st.s][1], a = accents[st.a][1];
+    $("#rl",box).innerHTML = flatlay(s, m, a, {label:"60-30-10 outfit"});
+    $("#rb",box).innerHTML = `<i style="flex:60;background:${m}"></i><i style="flex:30;background:${s}"></i><i style="flex:10;background:${a}"></i>`;
+    $("#rc",box).innerHTML = row(mains,"m","60% · trousers") + row(seconds,"s","30% · top") + row(accents,"a","10% · shoes");
+    $$("[data-k]",box).forEach(b => b.onclick = () => { st[b.dataset.k] = +b.dataset.i; upd(); });
+  };
+  upd();
+}
+function wUndertone(box){
+  const ans = {};
+  const draw = () => {
+    const res = myUT();
+    box.innerHTML = UT_QS.map((q,qi) => `<div class="mlist"><h4>${qi+1}. ${esc(q.q)}</h4><div class="mchips">${q.o.map(o => `<button class="mchip" style="padding:6px 12px" data-q="${qi}" data-v="${o[1]}" aria-pressed="${ans[qi]===o[1]}">${esc(o[0])}</button>`).join("")}</div></div>`).join("")
+      + `<button class="btn" id="utGo" ${Object.keys(ans).length<UT_QS.length ? "disabled" : ""}>See my result</button>
+         <div id="utRes" style="margin-top:12px">${res ? utCard(res, true) : ""}</div>`;
+    $$("[data-q]",box).forEach(b => b.onclick = () => { ans[b.dataset.q] = b.dataset.v; draw(); });
+    $("#utGo",box).onclick = () => {
+      const c = {w:0,c:0,n:0}; Object.values(ans).forEach(v => c[v]++);
+      const r = (c.w > c.c && c.w >= c.n) ? "w" : (c.c > c.w && c.c >= c.n) ? "c" : "n";
+      store.set("ut", r); draw(); toast(`Saved: ${UT_INFO[r].n} undertone`);
+    };
+  };
+  draw();
+}
+function utCard(u, saved){
+  const i = UT_INFO[u];
+  return `<div class="why"><b>${saved ? "Your result: " : ""}${i.n} undertone.</b> ${esc(i.txt)}
+    <div class="pillrow">${i.cols.map(id => `<span class="pill"><span class="sw" style="background:${T(id)}"></span>${esc(topById(id).n)}</span>`).join("")}</div>
+    <span class="small muted">These get a ★ in the Match tab. Retake the questions any time.</span></div>`;
+}
+function wUtPalette(box){
+  const u = myUT();
+  box.innerHTML = (u ? utCard(u, true) : `<p class="small muted">You haven't done the undertone questions yet (previous lesson). Here are all three:</p>`)
+    + (u ? "" : ["w","c","n"].map(k => utCard(k, false)).join(""));
+}
+
+/* ---------- theme, logo, install, offline ---------- */
+(function(){
+  const order = ["auto","light","dark"]; let th = store.get("theme","auto");
+  const apply = () => { if(th==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", th); $("#themeBtn").textContent = "Theme: " + th; };
+  $("#themeBtn").onclick = () => { th = order[(order.indexOf(th)+1)%3]; store.set("theme", th); apply(); };
+  apply();
+  $("#logo").innerHTML = WHEEL.map((w,i) => `<path d="${arcPath(i,6,16,16)}" fill="${w.hex}"/>`).join("") ;
+  let deferred = null;
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; $("#installBtn").hidden = false; });
+  $("#installBtn").onclick = async () => { if(!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $("#installBtn").hidden = true; };
+  window.addEventListener("appinstalled", () => { $("#installBtn").hidden = true; toast("Installed"); });
+  if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();
+
+show("match");
+</script>
+</body>
+</html>

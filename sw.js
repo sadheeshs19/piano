@@ -1,5 +1,5 @@
 // Fingerwise Piano offline support: the page is fetched fresh when online and served from the cache when offline.
-const CACHE = "fingerwise-v6";
+const CACHE = "fingerwise-v7";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -11,6 +11,8 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  // the colour app in /colours/ has its own offline worker
+  if (url.origin === self.location.origin && url.pathname.includes("/colours/")) return;
   const sameOrigin = url.origin === self.location.origin;
   const isFont = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (!sameOrigin && !isFont) return;
