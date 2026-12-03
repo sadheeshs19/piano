@@ -1,5 +1,5 @@
 // Fingerwise Piano offline support: the page is fetched fresh when online and served from the cache when offline.
-const CACHE = "fingerwise-v5";
+const CACHE = "fingerwise-v6";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

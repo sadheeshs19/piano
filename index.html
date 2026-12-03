@@ -201,6 +201,16 @@ svg.hands{display:block;width:100%;height:auto;max-height:230px}
 .beatdots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
 .beatdots i.on{background:var(--accent)}
 .beatdots i.on.one{background:var(--f1)}
+
+/* practice speed */
+.speed{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.speed .sbtn{border:0;background:none;color:var(--ink);font-size:20px;line-height:1;width:38px;height:36px;cursor:pointer;font-weight:600}
+.speed .sbtn:disabled{opacity:.3;cursor:default}
+.speed .sbtn:not(:disabled):active{background:var(--line)}
+.speed .stxt{display:flex;flex-direction:column;align-items:center;min-width:52px;padding:0 2px;line-height:1.1}
+.speed .stxt small{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.speed .stxt b{font-size:15px}
+.speed.full .stxt b{color:var(--ok)}
 </style>
 
 <div class="wrap">
@@ -242,6 +252,11 @@ svg.hands{display:block;width:100%;height:auto;max-height:230px}
     <div class="stage-head">
       <button class="back" id="backBtn" type="button">← Lessons</button>
       <h2 id="lessonTitle"></h2>
+      <span class="speed" id="speedBox" title="Practice speed: Listen and the clicks follow it">
+        <button class="sbtn" id="slowerBtn" type="button" aria-label="Slower">−</button>
+        <span class="stxt"><small>Speed</small><b id="speedTxt">60%</b></span>
+        <button class="sbtn" id="fasterBtn" type="button" aria-label="Faster">+</button>
+      </span>
       <button class="btn ghost" id="listenBtn" type="button">▶ Listen</button>
       <button class="btn ghost" id="restartBtn" type="button">Restart</button>
     </div>
@@ -535,7 +550,12 @@ let best = store.get("best", {});
 let soundOn = store.get("sound", true);
 let anyOct = store.get("anyOct2", false);
 let songs = store.get("songs", []);
+// practice speed, per lesson: starts slow, tap + to go up a step towards the real tempo
+const SPEEDS = [40,50,60,70,80,90,100], SPEED_START = 60;
+let speeds = store.get("speeds", {}); if(!speeds || typeof speeds!=="object") speeds = {};
 if(!Array.isArray(songs)) songs = [];
+// songs added before Dec 2026 got a wrong 30-beat tempo on every part, which made them crawl
+songs.forEach(p=>(p.parts||[]).forEach(x=>{ if(+x.tempo===30) delete x.tempo; }));
 
 const esc = s => String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const richText = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
@@ -684,17 +704,21 @@ function showFingers(notes){
 // ---------- sound ----------
 let actx = null; const voices = {};
 function audio(){ if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } } if(actx.state==="suspended") actx.resume(); return actx; }
-function noteOnSound(m, vel){
+function noteOnSound(m, vel, hold){
   if(!soundOn) return; const ctx = audio(); if(!ctx) return;
   noteOffSound(m, true);
-  const f = 440*Math.pow(2,(m-69)/12), t = ctx.currentTime;
-  const g = ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.22*vel+0.04, t+0.006); g.gain.exponentialRampToValueAtTime(0.0006, t+2.4);
+  const f = 440*Math.pow(2,(m-69)/12), t = ctx.currentTime, peak = 0.22*vel+0.04;
+  // a held note keeps ringing softly for its whole length, like a piano with the key down
+  const ring = hold ? Math.max(hold, 0.4) : 4.2;
+  const g = ctx.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(peak, t+0.006);
+  if(hold){ g.gain.exponentialRampToValueAtTime(peak*0.5, t+Math.min(0.6, ring*0.5)); g.gain.exponentialRampToValueAtTime(peak*0.22, t+ring); }
+  else { g.gain.exponentialRampToValueAtTime(peak*0.35, t+0.9); g.gain.exponentialRampToValueAtTime(0.0006, t+ring); }
   const lp = ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.setValueAtTime(Math.min(9000,f*8),t); lp.frequency.exponentialRampToValueAtTime(Math.min(4000,f*3), t+0.8);
   const o1 = ctx.createOscillator(); o1.type="triangle"; o1.frequency.value=f;
   const o2 = ctx.createOscillator(); o2.type="sine"; o2.frequency.value=f*2; const g2 = ctx.createGain(); g2.gain.value=0.25;
   const o3 = ctx.createOscillator(); o3.type="sine"; o3.frequency.value=f*3.01; const g3 = ctx.createGain(); g3.gain.value=0.08;
   o1.connect(g); o2.connect(g2).connect(g); o3.connect(g3).connect(g); g.connect(lp).connect(ctx.destination);
-  [o1,o2,o3].forEach(o=>{ o.start(t); o.stop(t+2.5); });
+  [o1,o2,o3].forEach(o=>{ o.start(t); o.stop(t+ring+(hold?1.2:0.1)); });
   voices[m] = {g, oscs:[o1,o2,o3]};
 }
 function noteOffSound(m, quick){
@@ -737,8 +761,8 @@ function openLesson(id){
   $("stats").hidden = free; $("listenBtn").hidden = free; $("restartBtn").hidden = free;
   document.querySelector(".bar").hidden = free; lineEl.hidden = free;
   $("startRow").hidden = !L.timed;
+  $("speedBox").hidden = free;
   if(L.timed){
-    $("tempoTxt").textContent = `${L.tempo} beats a minute · ${L.meter} beats in a bar`;
     $("beatDots").innerHTML = Array.from({length:L.meter},()=>"<i></i>").join("");
   }
   $("sAccL").textContent = L.timed ? "% on-beat score" : "% accuracy";
@@ -746,6 +770,7 @@ function openLesson(id){
   stage.hidden = false;
   window.scrollTo(0,0);
   reset();
+  updateSpeedUI();
 }
 function newRun(){ return {idx:0, errors:0, correct:0, start:0, end:0, marks:[], erred:false, done:false, got:new Set(), onbeat:0, near:0, missed:0, running:false}; }
 function reset(){
@@ -911,15 +936,40 @@ function freeInfo(m, dm){
   }
 }
 
+// ---------- practice speed ----------
+function speedPct(){ const v = L && speeds[L.id]; return SPEEDS.includes(v) ? v : SPEED_START; }
+function playTempo(){ return Math.max(20, Math.round((L.tempo||90)*speedPct()/100)); }
+function updateSpeedUI(){
+  if(!L) return;
+  const p = speedPct(), busy = listening || (S && S.running);
+  $("speedTxt").textContent = p+"%";
+  $("speedBox").classList.toggle("full", p===100);
+  $("slowerBtn").disabled = busy || p===SPEEDS[0];
+  $("fasterBtn").disabled = busy || p===SPEEDS[SPEEDS.length-1];
+  if(L.timed) $("tempoTxt").textContent = p===100
+    ? `${L.tempo} beats a minute, full speed · ${L.meter} beats in a bar`
+    : `${playTempo()} beats a minute at ${p}% · full speed is ${L.tempo} · ${L.meter} beats in a bar`;
+}
+function changeSpeed(dir){
+  if(!L || listening || (S && S.running)) return;
+  const i = SPEEDS.indexOf(speedPct()), j = Math.min(SPEEDS.length-1, Math.max(0, i+dir));
+  speeds[L.id] = SPEEDS[j]; store.set("speeds", speeds);
+  updateSpeedUI();
+  hint(SPEEDS[j]===100 ? "Full speed: the real tempo." : `Practice speed ${SPEEDS[j]}%. Listen${L.timed?" and the clicks":""} will go at this speed.`);
+}
+$("slowerBtn").addEventListener("click", ()=>changeSpeed(-1));
+$("fasterBtn").addEventListener("click", ()=>changeSpeed(1));
+
 // ---------- timed (rhythm) lessons ----------
 let timedTimer = 0, clicks = [];
-function beatMs(){ return 60000/L.tempo; }
+function beatMs(){ return 60000/playTempo(); }
 function windowFor(i){ return Math.min(380, L.steps[i].beats*beatMs()*0.55); }
 function stopTimed(){
   clearInterval(timedTimer); timedTimer = 0;
   clicks.forEach(o=>{ try{ o.stop(); }catch(e){} }); clicks = [];
   if(S) S.running = false;
   document.querySelectorAll("#beatDots i").forEach(d=>d.classList.remove("on","one"));
+  if(L && !stage.hidden) updateSpeedUI();
 }
 function startTimed(){
   if(!L || !L.timed || listening) return;
@@ -933,7 +983,7 @@ function startTimed(){
   for(let k=0;k<total;k++){ const o = clickAt(S.t0 - lead + k*bm, k%L.meter===0); if(o) clicks.push(o); }
   $("startBtn").textContent = "↻ Start again";
   timedTimer = setInterval(timedTick, 20);
-  renderTarget();
+  renderTarget(); updateSpeedUI();
 }
 function timedTick(){
   if(!S || !S.running) return;
@@ -985,7 +1035,8 @@ function finish(){
   $("rStars").innerHTML = starStr(stars);
   $("rTitle").textContent = stars===3 ? "Clean run!" : stars===2 ? "Nicely done" : "Lesson complete";
   if(L.timed){
-    $("rMsg").textContent = stars===3 ? "Right on the beat. Try it again and count out loud." : "Count out loud with the clicks and press right on each one. Getting the timing even matters more than speed.";
+    const sp = speedPct();
+    $("rMsg").textContent = stars===3 ? (sp<100 ? `Right on the beat at ${sp}% speed. Tap + to go a step faster.` : "Right on the beat at full speed. Try it again and count out loud.") : "Count out loud with the clicks and press right on each one. Getting the timing even matters more than speed.";
     $("rAccL").textContent = "on-beat score"; $("rNpmL").textContent = "notes right on the beat";
     $("rNpm").textContent = `${S.onbeat}/${L.steps.filter(s=>!s.rest).length}`;
   } else {
@@ -1005,25 +1056,31 @@ async function listen(){
   if(listening || !L || L.id==="free") return;
   stopTimed();
   const wasOn = soundOn; soundOn = true; audio();
-  listening = true; $("listenBtn").disabled = true; $("restartBtn").disabled = true; $("startBtn").disabled = true;
-  const lesson = L;
+  listening = true; $("listenBtn").disabled = true; $("restartBtn").disabled = true; $("startBtn").disabled = true; updateSpeedUI();
+  const lesson = L, pct = speedPct()/100;
   S = newRun();
   const useBeats = lesson.timed || lesson.beatsListen;
-  const bm = 60000/(lesson.tempo||90);
-  if(lesson.timed){ for(let k=0;k<lesson.meter;k++){ const o = clickAt(performance.now()+k*bm, k===0); if(o) clicks.push(o); } await new Promise(r=>setTimeout(r, lesson.meter*bm)); }
+  const bm = 60000/playTempo();
+  const wait = ms => new Promise(r=>setTimeout(r, ms));
+  if(lesson.timed){ for(let k=0;k<lesson.meter;k++){ const o = clickAt(performance.now()+k*bm, k===0); if(o) clicks.push(o); } await wait(lesson.meter*bm); }
+  // keep to the clock, so long notes last exactly their beats and nothing drifts
+  let next = performance.now();
   for(let i=0;i<lesson.steps.length;i++){
     if(stage.hidden || L!==lesson) break;
     S.idx = i; renderLine(); renderTarget();
     const st = lesson.steps[i];
-    const dur = useBeats ? st.beats*bm : 470;
+    const dur = useBeats ? st.beats*bm : 470/pct;
     if(lesson.timed) { const o = clickAt(performance.now(), false); if(o) clicks.push(o); }
-    st.notes.forEach(n=>{ noteOnSound(n.midi, 0.7); keyEls[n.midi].classList.add("down"); });
-    await new Promise(r=>setTimeout(r, Math.max(160, dur - 90)));
+    // a note sounds until the next one starts; only a short lift between notes
+    const lift = useBeats ? Math.min(60, dur*0.12) : Math.min(90, dur*0.2);
+    st.notes.forEach(n=>{ noteOnSound(n.midi, 0.7, (dur-lift)/1000); keyEls[n.midi].classList.add("down"); });
+    next += dur;
+    await wait(Math.max(60, next - lift - performance.now()));
     st.notes.forEach(n=>{ keyEls[n.midi].classList.remove("down"); noteOffSound(n.midi); });
-    await new Promise(r=>setTimeout(r, Math.min(90, dur*0.2)));
+    await wait(Math.max(0, next - performance.now()));
   }
   soundOn = wasOn; listening = false; $("listenBtn").disabled = false; $("restartBtn").disabled = false; $("startBtn").disabled = false;
-  if(L===lesson && !stage.hidden) reset();
+  if(L===lesson && !stage.hidden){ reset(); updateSpeedUI(); }
 }
 
 // ---------- computer keys ----------
@@ -1103,7 +1160,7 @@ function importSong(){
     const parts = Array.isArray(p.parts) ? p.parts.slice(0,20).map(x=>({
       title:String(x.title||"").slice(0,80), sub:String(x.sub||"").slice(0,120), tip:String(x.tip||"").slice(0,800),
       hand:x.hand==="L"?"L":"R", seq:String(x.seq||"").slice(0,6000), timed:!!x.timed,
-      tempo:Math.min(200,Math.max(30,+x.tempo||0))||undefined, meter:[2,3,4,6].includes(+x.meter)?+x.meter:undefined
+      tempo:+x.tempo>0 ? Math.min(200,Math.max(30,+x.tempo)) : undefined, meter:[2,3,4,6].includes(+x.meter)?+x.meter:undefined
     })) : [];
     const ok = parts.filter(x=>{ try{ return seq(x.hand, x.seq).length>0; }catch(e){ return false; } });
     if(!title || !ok.length) throw new Error("empty");
