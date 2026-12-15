@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Français B1 · lesson preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600;700&family=Kalam:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body><div class="wrap">
+<div class="top"><div class="brand"><span class="flag"><i></i><i></i><i></i></span><h1>Français B1</h1></div><span class="chip">Lesson preview</span></div>
+<div class="lesson-head"><button class="icon-btn" onclick="history.back()">✕</button><div class="progress"><i id="bar" style="width:20%"></i></div></div>
+<div class="step-label">Lesson 1 · Words · <span id="pos">1</span> of 4</div>
+<div class="card">
+  <div class="row"><div><div class="fr" id="fr"></div><div class="en" id="en"></div></div><span class="spacer"></span>
+  <button class="speak" id="sayBtn" aria-label="Listen"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg></button>
+  <button class="speak slow" id="slowBtn" aria-label="Listen slowly"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm0 2v4l3 2-1 1.5-4-2.5V8z"/></svg></button></div>
+  <div class="example"><div class="f" id="exf"></div><div class="muted small" id="exe"></div></div>
+  <canvas class="pad" id="pad"></canvas>
+  <div class="pad-tools"><button class="btn small" id="undo">Undo</button><button class="btn small" id="clear">Clear</button><button class="btn small" id="hide">Hide the word</button><span class="spacer"></span><button class="btn primary" id="next">Next word</button></div>
+</div>
+<p class="muted small" style="margin-top:12px">Write over the faded word with your finger or stylus. Tap the speaker to hear it, or the clock for a slower voice.</p>
+</div>
+<script src="pad.js"></script>
+<script>
+const W=[["se réveiller","to wake up","Je me réveille à six heures et demie.","I wake up at half past six."],["d'habitude","usually","D'habitude, je prends le bus.","I usually take the bus."],["le trajet","the commute, the journey","Le trajet dure vingt minutes.","The commute takes twenty minutes."],["se dépêcher","to hurry","Dépêche-toi, le tram arrive !","Hurry up, the tram is coming!"]];
+let i=0, guide=true; const pad=new Pad(document.getElementById("pad"));
+function voice(){const v=speechSynthesis.getVoices();return v.find(x=>/^fr[-_]FR/i.test(x.lang)&&/google/i.test(x.name))||v.find(x=>/^fr[-_]FR/i.test(x.lang))||v.find(x=>/^fr/i.test(x.lang));}
+function say(t,r){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";const v=voice();if(v)u.voice=v;u.rate=r;speechSynthesis.speak(u);}
+function show(){const w=W[i];fr.textContent=w[0];en.textContent=w[1];exf.textContent=w[2];exe.textContent=w[3];pos.textContent=i+1;bar.style.width=(20+i*20)+"%";guide=true;pad.setGuide(true);hide.textContent="Hide the word";pad.setText(w[0]);}
+sayBtn.onclick=()=>say(W[i][0],.95); slowBtn.onclick=()=>say(W[i][0],.65);
+undo.onclick=()=>pad.undo(); clear.onclick=()=>pad.clear();
+hide.onclick=()=>{ if(guide){guide=false;pad.setGuide(false);hide.textContent="Show the word";} else {pad.reveal();guide=true;hide.textContent="Hide the word";} };
+next.onclick=()=>{i=(i+1)%W.length;show();};
+exf.onclick=()=>say(W[i][2],.95); exf.style.cursor="pointer";
+show(); speechSynthesis.onvoiceschanged=()=>{};
+</script></body></html>

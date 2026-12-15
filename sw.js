@@ -11,8 +11,8 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  // the colour app in /colours/ has its own offline worker
-  if (url.origin === self.location.origin && url.pathname.includes("/colours/")) return;
+  // the colour app in /colours/ and the French app in /french/ have their own offline workers
+  if (url.origin === self.location.origin && (url.pathname.includes("/colours/") || url.pathname.includes("/french/"))) return;
   const sameOrigin = url.origin === self.location.origin;
   const isFont = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (!sameOrigin && !isFont) return;
