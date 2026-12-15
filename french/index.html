@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f1ea">
+<title>Français B1</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&family=Kalam:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#home" style="text-decoration:none;color:inherit"><span class="flag"><i></i><i></i><i></i></span><h1>Français B1</h1></a>
+    <span class="spacer"></span>
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings">⚙︎</button>
+  </header>
+  <main id="app"></main>
+</div>
+<nav class="nav">
+  <button data-go="home">Learn</button>
+  <button data-go="review">Review <span class="count" id="dueCount" hidden>0</span></button>
+  <button data-go="write">Notepad</button>
+  <button data-go="words">Words</button>
+  <button data-go="paper">Exam paper</button>
+</nav>
+
+<dialog id="traceDlg">
+  <div class="row"><div style="flex:1;min-width:0"><div class="fr sm" id="tr-fr"></div><div class="en" id="tr-en"></div></div><span id="tr-say"></span><button class="icon-btn" data-close aria-label="Close">✕</button></div>
+  <canvas class="pad"></canvas>
+  <div class="pad-tools"><button class="btn small" data-p="undo">Undo</button><button class="btn small" data-p="clear">Clear</button><button class="btn small" data-p="hide">Hide the word</button><span class="spacer"></span><button class="btn primary" data-close>Done</button></div>
+</dialog>
+
+<dialog id="setDlg">
+  <div class="row"><h3 style="flex:1;margin:0">Settings</h3><button class="icon-btn" data-close aria-label="Close">✕</button></div>
+  <p><label>Speaking speed <input type="range" id="rate" min="0.6" max="1.1" step="0.05" style="width:100%"></label></p>
+  <p class="row"><button class="btn small" id="testVoice">Test the voice</button><span class="muted small" id="voiceInfo"></span></p>
+  <p><label>Theme <select id="theme"><option value="auto">Match the tablet</option><option value="light">Light</option><option value="dark">Dark</option></select></label></p>
+  <div class="sec">Your progress</div>
+  <p class="muted small">Progress is saved on this tablet only. Make a backup now and then.</p>
+  <div class="row"><button class="btn small" id="backup">Save a backup</button><label class="btn small">Restore a backup<input type="file" id="restore" accept="application/json,.json" hidden></label><span class="spacer"></span><button class="btn small ghost" id="reset" style="color:var(--bad)">Reset</button></div>
+</dialog>
+
+<script src="pad.js"></script>
+<script src="data.js"></script>
+<script src="paper.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
