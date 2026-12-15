@@ -200,12 +200,12 @@ const PAPER = {
     intro: `<p><b>The task:</b> your French friend <b>Louisa</b> has sent you an e-mail. You reply, give <b>your personal opinion</b> on her topic, and support it with <b>examples from your own experience</b>. At least <b>160 words</b>.</p>
       <div class="tip">Louisa's own message is a picture in the booklet and I couldn't read it, so here is how to answer any e-mail like this, with phrases to trace.</div>
       <table><tr><th>Part</th><th>What to write</th></tr>
-      <tr><td>1. Greeting</td><td>Chère Louisa, / Salut Louisa ! Merci pour ton message.</td></tr>
-      <tr><td>2. Your opinion</td><td>À mon avis, ... / Je pense que ...</td></tr>
-      <tr><td>3. Reason + example 1</td><td>D'abord, ... Par exemple, l'année dernière, j'ai ...</td></tr>
-      <tr><td>4. Reason + example 2</td><td>Ensuite, ... Quand j'étais petit(e), ...</td></tr>
-      <tr><td>5. The other side</td><td>Cependant, je comprends que ...</td></tr>
-      <tr><td>6. Conclusion + goodbye</td><td>Pour conclure, ... Et toi, qu'en penses-tu ? Bises, (your name)</td></tr></table>
+      <tr><td>1. Greeting</td><td>Chère Louisa, / Salut Louisa ! Merci pour ton message.<br><i class="gl">Dear Louisa, / Hi Louisa! Thanks for your message.</i></td></tr>
+      <tr><td>2. Your opinion</td><td>À mon avis, ... / Je pense que ...<br><i class="gl">In my opinion, ... / I think that ...</i></td></tr>
+      <tr><td>3. Reason + example 1</td><td>D'abord, ... Par exemple, l'année dernière, j'ai ...<br><i class="gl">First, ... For example, last year, I ...</i></td></tr>
+      <tr><td>4. Reason + example 2</td><td>Ensuite, ... Quand j'étais petit(e), ...<br><i class="gl">Next, ... When I was little, ...</i></td></tr>
+      <tr><td>5. The other side</td><td>Cependant, je comprends que ...<br><i class="gl">However, I understand that ...</i></td></tr>
+      <tr><td>6. Conclusion + goodbye</td><td>Pour conclure, ... Et toi, qu'en penses-tu ? Bises, (your name)<br><i class="gl">To conclude, ... What about you, what do you think? Love, (your name)</i></td></tr></table>
       <p>Use <b>tu</b> (she's a friend), at least three tenses (présent, passé composé, imparfait or futur), and linking words. Count your words: under 160 loses points.</p>`,
     lines: [
       { f: "Merci pour ton message.", e: "Thanks for your message.", g: [["merci pour", "thanks for"]] },
