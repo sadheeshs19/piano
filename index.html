@@ -211,6 +211,21 @@ svg.hands{display:block;width:100%;height:auto;max-height:230px}
 .speed .stxt small{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
 .speed .stxt b{font-size:15px}
 .speed.full .stxt b{color:var(--ok)}
+
+/* practice modes for rhythm lessons */
+.modes{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.modes .mode{border:0;background:none;color:var(--ink);padding:8px 12px;cursor:pointer;font-weight:500}
+.modes .mode.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
+/* practise again + checks */
+.again{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:-10px 0 22px}
+.again .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-bottom:6px}
+.again ul{list-style:none;margin:0;padding:0}
+.again li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.again li:first-child{border-top:0}
+.again li span{font-size:15px}
+.again li small{color:var(--muted);margin-left:6px}
+.card.check{border-color:var(--f2)}
+.card.check .num{color:var(--f2)}
 </style>
 
 <div class="wrap">
@@ -233,6 +248,7 @@ svg.hands{display:block;width:100%;height:auto;max-height:230px}
     <div class="banner" id="banner" hidden></div>
     <p class="intro">Keep your eyes on the screen. The next key lights up in the colour of the finger that plays it, and the hands below show the same finger. You only move on when you hit the right key.</p>
     <div id="nextBox"></div>
+    <div id="againBox"></div>
     <div class="legend" id="legend"></div>
     <div id="groups"></div>
   </section>
@@ -262,7 +278,11 @@ svg.hands{display:block;width:100%;height:auto;max-height:230px}
     </div>
     <div class="tip" id="lessonTip"></div>
     <div class="startrow" id="startRow" hidden>
-      <button class="btn" id="startBtn" type="button">▶ Start with count-in</button>
+      <span class="modes" role="group" aria-label="How to practise">
+        <button class="mode" id="modeLearn" type="button">At my pace</button>
+        <button class="mode" id="modeClicks" type="button">With the clicks</button>
+      </span>
+      <button class="btn" id="startBtn" type="button" hidden>▶ Start</button>
       <span class="beatdots" id="beatDots"></span>
       <span class="tempo" id="tempoTxt"></span>
     </div>
@@ -504,7 +524,7 @@ const BASE_LESSONS = [
    steps:seq("R","C4-1 C#4-3 D4-1 D#4-3 E4-1 F4-2 F#4-3 G4-1 G#4-3 A4-1 A#4-3 B4-1 C5-2 B4-1 Bb4-3 A4-1 Ab4-3 G4-1 F#4-3 F4-2 E4-1 Eb4-3 D4-1 Db4-3 C4-1")},
 
   {id:"n1", level:LV2, group:"Counting rhythm", title:"Quarter notes: one beat each", sub:"Count 1 2 3 4 with the clicks", timed:true, tempo:66, meter:4,
-   tip:"The <b>beat</b> is the steady pulse you could clap along to. A <b>quarter note</b> lasts one beat. Press <b>Start</b>: you'll hear four clicks to count you in, then play one key on each click. <b>Count out loud: 1 2 3 4.</b> In these lessons timing counts, not just the key.",
+   tip:"The <b>beat</b> is the steady pulse you could clap along to. A <b>quarter note</b> lasts one beat. First learn it <b>at your own pace</b>: press <b>Listen</b> to hear the rhythm, then play each lit key while you <b>count out loud: 1 2 3 4</b>. The small numbers under each note show how long to hold it. When it feels easy, tap <b>With the clicks</b>: the clicks start when you play the first note, and then timing counts too.",
    steps:seq("R","C4-1 C4-1 C4-1 C4-1 D4-2 D4-2 D4-2 D4-2 E4-3 E4-3 E4-3 E4-3 D4-2 D4-2 C4-1 C4-1")},
   {id:"n2", level:LV2, group:"Counting rhythm", title:"Half notes: hold for two", sub:"Press on 1, hold through 2", timed:true, tempo:66, meter:4,
    tip:"A <b>half note</b> lasts two beats. Press it on the first count and <b>keep holding</b> through the second. The numbers under each note show the counts it lasts.",
@@ -541,6 +561,42 @@ const BASE_LESSONS = [
 const FREE = {id:"free", level:"Free play", group:"Play freely", title:"Free play", sub:"Any key · see its name and finger",
   tip:"Press any key. You'll see its name, and for keys in C position which finger plays it.", steps:[]};
 
+// ---------- review checks: after each group, a check of the keys it taught ----------
+// The keys are not lit: you play from the name and finger number. A key you miss is shown, then asked again at the end.
+function checkPool(items){
+  const seen = new Map();
+  items.forEach(x=>x.steps.forEach(st=>{
+    if(st.rest || !st.notes.length) return;
+    const key = st.notes.map(n=>n.hand+n.midi).sort().join(",");
+    if(!seen.has(key)) seen.set(key, {notes:st.notes, beats:1});
+  }));
+  return [...seen.values()];
+}
+function addChecks(list){
+  const out = [], byLevel = {};
+  const groups = [];
+  list.forEach(l=>{ const last = groups[groups.length-1]; if(!last || last.level!==l.level || last.name!==l.group) groups.push({level:l.level, name:l.group, items:[]}); groups[groups.length-1].items.push(l); });
+  groups.forEach((g, gi)=>{
+    out.push(...g.items);
+    const practice = g.items.filter(x=>!x.guide && !x.timed && x.steps);
+    if(practice.length){ (byLevel[g.level] = byLevel[g.level] || []).push(...practice); }
+    if(practice.length && practice.length===g.items.filter(x=>!x.guide).length){
+      const pool = checkPool(practice);
+      if(pool.length>=3) out.push({id:"chk:"+g.name.toLowerCase().replace(/[^a-z0-9]+/g,"-"), check:true, level:g.level, group:g.name,
+        title:"Check: "+g.name, sub:"Play each key without the light", pool, count:Math.min(12, Math.max(8, pool.length)),
+        tip:"A quick check that you really know these keys. <b>Nothing lights up</b>: read the note and finger, then find the key yourself. If you miss one, it's shown to you and asked again at the end, until you get every key right."});
+    }
+    const nextG = groups[gi+1];
+    if(byLevel[g.level] && (!nextG || nextG.level!==g.level)){
+      const pool = checkPool(byLevel[g.level]);
+      out.push({id:"chk:level:"+g.level.slice(0,7).toLowerCase().replace(/[^a-z0-9]+/g,"-"), check:true, level:g.level, group:"Level check",
+        title:"Check: all of "+g.level.split(" · ")[0], sub:"Keys and chords from the whole level", pool, count:16,
+        tip:"A mix of keys from every lesson in this level, with <b>nothing lit up</b>. Missed keys are shown, then asked again at the end. Get them all right and you know this level."});
+    }
+  });
+  return out;
+}
+
 // ---------- storage (best effort) ----------
 const store = {
   get(k,d){ try{ const v = localStorage.getItem("fwp:"+k); return v==null? d : JSON.parse(v); }catch(e){ return d; } },
@@ -553,6 +609,10 @@ let songs = store.get("songs", []);
 // practice speed, per lesson: starts slow, tap + to go up a step towards the real tempo
 const SPEEDS = [40,50,60,70,80,90,100], SPEED_START = 60;
 let speeds = store.get("speeds", {}); if(!speeds || typeof speeds!=="object") speeds = {};
+// rhythm lessons: "learn" (at your own pace, the default) or "clicks" (in time, starting when you play)
+let tmodes = store.get("tmodes", {}); if(!tmodes || typeof tmodes!=="object") tmodes = {};
+let played = store.get("played", {}); if(!played || typeof played!=="object") played = {};
+const clicksMode = () => !!(L && L.timed && tmodes[L.id]==="clicks");
 if(!Array.isArray(songs)) songs = [];
 // songs added before Dec 2026 got a wrong 30-beat tempo on every part, which made them crawl
 songs.forEach(p=>(p.parts||[]).forEach(x=>{ if(+x.tempo===30) delete x.tempo; }));
@@ -577,7 +637,7 @@ function songLessons(){
   return out;
 }
 let LESSONS = [];
-function buildLessons(){ LESSONS = [...BASE_LESSONS, ...songLessons(), FREE]; }
+function buildLessons(){ LESSONS = [...addChecks(BASE_LESSONS), ...songLessons(), FREE]; }
 buildLessons();
 
 // ---------- DOM ----------
@@ -602,8 +662,9 @@ function renderHome(){
       const b = best[l.id];
       let label = "", mark = "";
       if(l.guide){ label = "Read first"; mark = b ? `<span class="tick">✓ Read</span>` : ""; }
+      else if(l.check){ label = "Check"; mark = `<span class="stars">${starStr(b? b.stars:0)}</span>`; }
       else if(l.id!=="free"){ i++; label = "Lesson "+i; mark = `<span class="stars">${starStr(b? b.stars:0)}</span>`; }
-      return `<button class="card${l.guide?" guide":""}" type="button" data-id="${esc(l.id)}"><div class="row"><span class="num">${label}</span>${mark}</div><h3>${esc(l.title)}</h3><p>${esc(l.sub)}</p></button>`;
+      return `<button class="card${l.guide?" guide":""}${l.check?" check":""}" type="button" data-id="${esc(l.id)}"><div class="row"><span class="num">${label}</span>${mark}</div><h3>${esc(l.title)}</h3><p>${esc(l.sub)}</p></button>`;
     }).join("");
     const rm = g.songId ? `<button class="linkbtn${armedRemove===g.songId?" armed":""}" type="button" data-remove="${esc(g.songId)}">${armedRemove===g.songId?"Tap again to remove":"Remove song"}</button>` : "";
     const note = g.note ? `<p class="group-note">${esc(g.note)}</p>` : "";
@@ -619,6 +680,12 @@ function renderHome(){
   const nx = nextUp();
   $("nextBox").innerHTML = nx ? `<div class="next"><div><div class="lbl">Up next</div><div class="ttl">${esc(nx.title)}</div></div><button class="btn" type="button" id="nextGo">${nx.guide?"Read":"Start"} →</button></div>` : "";
   if(nx) $("nextGo").addEventListener("click", ()=>openLesson(nx.id));
+  // practise again: finished lessons you haven't played for the longest time, weakest first on a tie
+  const done = LESSONS.filter(l=>best[l.id] && !l.guide && l.id!=="free" && l!==nx);
+  done.sort((a,b)=>((played[a.id]||0)-(played[b.id]||0)) || (best[a.id].stars-best[b.id].stars));
+  const pick = done.slice(0,3);
+  $("againBox").innerHTML = pick.length ? `<div class="again"><div class="lbl">Practise again</div><ul>${pick.map(l=>`<li><span>${esc(l.title)}<small>${starStr(best[l.id].stars)}</small></span><button class="btn ghost" type="button" data-again="${esc(l.id)}">Play</button></li>`).join("")}</ul></div>` : "";
+  $("againBox").querySelectorAll("[data-again]").forEach(b=>b.addEventListener("click",()=>openLesson(b.dataset.again)));
 }
 
 // ---------- keyboard ----------
@@ -765,20 +832,44 @@ function openLesson(id){
   if(L.timed){
     $("beatDots").innerHTML = Array.from({length:L.meter},()=>"<i></i>").join("");
   }
-  $("sAccL").textContent = L.timed ? "% on-beat score" : "% accuracy";
-  $("sNpmL").textContent = L.timed ? "on the beat" : "notes / min";
   stage.hidden = false;
   window.scrollTo(0,0);
   reset();
   updateSpeedUI();
 }
+function syncMode(){
+  if(!L || !L.timed) return;
+  const c = clicksMode();
+  $("modeLearn").classList.toggle("on", !c); $("modeClicks").classList.toggle("on", c);
+  $("modeLearn").setAttribute("aria-pressed", String(!c)); $("modeClicks").setAttribute("aria-pressed", String(c));
+  $("beatDots").hidden = !c;
+  $("sAccL").textContent = c ? "% on-beat score" : "% accuracy";
+  $("sNpmL").textContent = c ? "on the beat" : "notes / min";
+}
+function setMode(m){
+  if(!L || !L.timed || listening) return;
+  if(m==="clicks") tmodes[L.id] = "clicks"; else delete tmodes[L.id];
+  store.set("tmodes", tmodes); reset(); updateSpeedUI();
+}
+$("modeLearn").addEventListener("click", ()=>setMode("learn"));
+$("modeClicks").addEventListener("click", ()=>setMode("clicks"));
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function buildCheck(){
+  // a fresh random set each time, no key twice in a row
+  let pool = shuffle(L.pool.slice()), out = [];
+  while(out.length < L.count){ if(!pool.length) pool = shuffle(L.pool.slice()); const p = pool.shift(); if(out.length && out[out.length-1]===p && pool.length) { pool.push(p); continue; } out.push(p); }
+  L.steps = out.map(p=>({notes:p.notes, beats:1}));
+}
 function newRun(){ return {idx:0, errors:0, correct:0, start:0, end:0, marks:[], erred:false, done:false, got:new Set(), onbeat:0, near:0, missed:0, running:false}; }
 function reset(){
   stopTimed();
-  S = newRun();
+  if(L && L.check) buildCheck();
+  S = newRun(); S.missedKeys = new Set();
+  if(L && L.timed) syncMode();
+  else if(L){ $("sAccL").textContent = "% accuracy"; $("sNpmL").textContent = "notes / min"; }
   renderLine(); renderTarget(); renderStats();
   if(L.id==="free"){ caption.textContent = "Press any key"; showFingers([]); }
-  else if(L.timed){ caption.textContent = "Press Start, listen to the count-in, then play on the clicks."; }
+  else if(clicksMode()){ S.armed = true; caption.style.setProperty("--fc","var(--accent)"); caption.textContent = "Play the first note when you're ready. The clicks start with you, no countdown."; }
 }
 function countLabel(p, b, meter){
   const out = [];
@@ -827,16 +918,22 @@ function renderTarget(){
   clearTargets();
   if(L.id==="free" || S.done){ if(S.done) showFingers([]); return; }
   const st = L.steps[S.idx]; if(!st) return;
+  if(st.rest && L.timed && !clicksMode() && !S.done){ S.marks[S.idx] = "ok"; S.idx++; renderLine(); renderStats(); if(S.idx >= L.steps.length){ finish(); return; } renderTarget(); hint("Rest: count it in your head, then play the next note."); return; }
   if(st.rest){ showFingers([]); caption.style.setProperty("--fc","var(--muted)"); caption.textContent = "Rest: count, but don't play"; return; }
   const left = pending(st);
-  left.forEach(n=>setTarget(n.midi, n.finger));
-  showFingers(left);
-  scrollToKeys(left.map(n=>n.midi));
+  const hide = L.check && !S.erred;
+  if(!hide){
+    left.forEach(n=>setTarget(n.midi, n.finger));
+    showFingers(left);
+    scrollToKeys(left.map(n=>n.midi));
+  } else showFingers([]);
   caption.style.setProperty("--fc", fc(left[0].finger));
-  const pre = st.move ? "Move your hand · " : "";
+  let pre = st.move ? "Move your hand · " : "";
+  if(L.check) pre = hide ? "Find it: " : "This one · ";
+  const hold = (L.timed && !clicksMode() && st.beats!==1) ? ` <span class="fname">· hold for ${st.beats===0.5?"half a count":st.beats+" counts"}</span>` : "";
   if(st.notes.length===1){
     const t = st.notes[0];
-    caption.innerHTML = `${pre}${t.hand==="R"?"Right":"Left"} hand · <span class="fname">finger ${t.finger}, ${FNAME[t.finger]}</span> → ${pretty(t)}`;
+    caption.innerHTML = `${pre}${t.hand==="R"?"Right":"Left"} hand · <span class="fname">finger ${t.finger}, ${FNAME[t.finger]}</span> → ${pretty(t)}${hold}`;
   } else {
     const hs = new Set(st.notes.map(n=>n.hand));
     const parts = st.notes.map(n=>`<span class="fname" style="--fc:${fc(n.finger)};color:var(--fc)">${hs.size>1?(n.hand==="R"?"right ":"left "):""}${n.finger} ${n.name}${S.got.has(n.midi)?" ✓":""}</span>`).join(" + ");
@@ -847,7 +944,7 @@ function renderStats(){
   if(!S || !L || L.id==="free") return {acc:100,npm:0,mins:0};
   const mins = S.start ? ((S.end||performance.now()) - S.start)/60000 : 0;
   let acc, npm;
-  if(L.timed){
+  if(clicksMode()){
     const nNotes = L.steps.filter(s=>!s.rest).length;
     const judged = S.onbeat + S.near + S.missed;
     acc = judged || S.errors ? Math.max(0, Math.round(100*(S.onbeat + 0.5*S.near)/Math.max(1, (S.done? nNotes : judged) + S.errors))) : 100;
@@ -864,7 +961,7 @@ function renderStats(){
   $("barFill").style.width = L.steps.length ? (S.idx/L.steps.length*100)+"%" : "0";
   return {acc, npm, mins};
 }
-setInterval(()=>{ if(S && S.start && !S.done && !stage.hidden && !L.timed) renderStats(); }, 1000);
+setInterval(()=>{ if(S && S.start && !S.done && !stage.hidden && !clicksMode()) renderStats(); }, 1000);
 
 function displayNote(m){
   if(m>=LOW && m<=HIGH) return m;
@@ -891,7 +988,7 @@ function press(m, vel){
   if(stage.hidden || !L) return;
   if(L.id==="free"){ freeInfo(m, dm); return; }
   if(!S || S.done) return;
-  if(L.timed){ pressTimed(m, dm); return; }
+  if(clicksMode()){ pressTimed(m, dm); return; }
   const st = L.steps[S.idx]; if(!st) return;
   if(!S.start) S.start = performance.now();
   const hit = pending(st).find(n=>matches(m,n));
@@ -904,7 +1001,16 @@ function press(m, vel){
   } else if(st.notes.some(n=>S.got.has(n.midi) && matches(m,n))){
     // pressed again a key of this chord that was already counted: ignore
   } else {
-    S.errors++; S.erred = true;
+    S.errors++;
+    if(L.check && !S.erred){
+      // missed in a check: show the key now, and ask it again at the end
+      st.notes.forEach(n=>S.missedKeys.add(pretty(n)));
+      if((st.again||0) < 2) L.steps.push({notes:st.notes, beats:1, again:(st.again||0)+1});
+      S.erred = true; flashKey(dm, "bad"); renderTarget();
+      hint("Not that one. It's lit up now, and it'll come back at the end.");
+      renderLine(); renderStats(); return;
+    }
+    S.erred = true;
     flashKey(dm, "bad");
     const near = pending(st).find(n=>m%12===n.midi%12);
     if(near) hint(`Right note, wrong octave. Use the ${near.name} lit up for your ${near.hand==="R"?"right":"left"} hand.`);
@@ -941,12 +1047,13 @@ function speedPct(){ const v = L && speeds[L.id]; return SPEEDS.includes(v) ? v 
 function playTempo(){ return Math.max(20, Math.round((L.tempo||90)*speedPct()/100)); }
 function updateSpeedUI(){
   if(!L) return;
-  const p = speedPct(), busy = listening || (S && S.running);
+  const p = speedPct(), busy = listening || !!(S && S.running);
   $("speedTxt").textContent = p+"%";
   $("speedBox").classList.toggle("full", p===100);
   $("slowerBtn").disabled = busy || p===SPEEDS[0];
   $("fasterBtn").disabled = busy || p===SPEEDS[SPEEDS.length-1];
-  if(L.timed) $("tempoTxt").textContent = p===100
+  if(L.timed && !clicksMode()) $("tempoTxt").textContent = "Play each key when you're ready. Listen plays it in rhythm.";
+  else if(L.timed) $("tempoTxt").textContent = p===100
     ? `${L.tempo} beats a minute, full speed · ${L.meter} beats in a bar`
     : `${playTempo()} beats a minute at ${p}% · full speed is ${L.tempo} · ${L.meter} beats in a bar`;
 }
@@ -963,7 +1070,7 @@ $("fasterBtn").addEventListener("click", ()=>changeSpeed(1));
 // ---------- timed (rhythm) lessons ----------
 let timedTimer = 0, clicks = [];
 function beatMs(){ return 60000/playTempo(); }
-function windowFor(i){ return Math.min(380, L.steps[i].beats*beatMs()*0.55); }
+function windowFor(i){ return Math.min(520, L.steps[i].beats*beatMs()*0.6); }
 function stopTimed(){
   clearInterval(timedTimer); timedTimer = 0;
   clicks.forEach(o=>{ try{ o.stop(); }catch(e){} }); clicks = [];
@@ -971,27 +1078,27 @@ function stopTimed(){
   document.querySelectorAll("#beatDots i").forEach(d=>d.classList.remove("on","one"));
   if(L && !stage.hidden) updateSpeedUI();
 }
-function startTimed(){
-  if(!L || !L.timed || listening) return;
-  reset(); audio();
-  const bm = beatMs(), lead = L.meter*bm;
-  const now = performance.now();
-  S.t0 = now + lead + 150; S.lead = lead;
+// the clock starts on your first note: no countdown to wait through
+function startTimed(firstIdx){
+  if(!L || !clicksMode() || listening) return;
+  audio();
+  const bm = beatMs(), now = performance.now();
+  let off = 0; for(let i=0;i<firstIdx;i++) off += L.steps[i].beats;
+  S.t0 = now - off*bm; S.lead = 0;
   let t = S.t0; S.onsets = L.steps.map(st=>{ const o = t; t += st.beats*bm; return o; });
-  S.tEnd = t; S.running = true; S.start = S.t0;
-  const total = Math.round((lead + (t - S.t0))/bm);
-  for(let k=0;k<total;k++){ const o = clickAt(S.t0 - lead + k*bm, k%L.meter===0); if(o) clicks.push(o); }
-  $("startBtn").textContent = "↻ Start again";
+  S.tEnd = t; S.running = true; S.armed = false; S.start = now;
+  const total = Math.round((t - S.t0)/bm);
+  for(let k=0;k<total;k++){ const at = S.t0 + k*bm; if(at > now + 20) { const o = clickAt(at, k%L.meter===0); if(o) clicks.push(o); } }
+  for(let i=0;i<firstIdx;i++) S.marks[i] = "ok";
+  S.idx = firstIdx;
   timedTimer = setInterval(timedTick, 20);
-  renderTarget(); updateSpeedUI();
+  updateSpeedUI();
 }
 function timedTick(){
   if(!S || !S.running) return;
   const now = performance.now(), bm = beatMs();
   const k = Math.floor((now - (S.t0 - S.lead))/bm);
   document.querySelectorAll("#beatDots i").forEach((d,i)=>{ const on = k>=0 && i===((k%L.meter)+L.meter)%L.meter; d.classList.toggle("on", on); d.classList.toggle("one", on && i===0); });
-  if(now < S.t0){ const c = k+1; caption.style.setProperty("--fc","var(--accent)"); caption.textContent = `Count in: ${c} of ${L.meter}`; return; }
-  if(S.countDone!==true){ S.countDone = true; renderTarget(); }
   let changed = false;
   while(S.idx < L.steps.length){
     const st = L.steps[S.idx], on = S.onsets[S.idx];
@@ -1003,14 +1110,22 @@ function timedTick(){
   if(S.idx >= L.steps.length){ S.running = false; clearInterval(timedTimer); timedTimer = 0; finish(); }
 }
 function pressTimed(m, dm){
-  if(!S.running){ hint("Press Start first. You'll hear a count-in, then play on the clicks."); return; }
+  if(!S.running){
+    if(!S.armed) return;
+    let fi = 0; while(fi < L.steps.length && L.steps[fi].rest) fi++;
+    const first = L.steps[fi];
+    if(first && matches(m, first.notes[0])){
+      startTimed(fi); flashKey(dm, "good"); S.marks[fi] = "ok"; S.onbeat++; S.idx = fi+1;
+      renderLine(); renderStats(); if(S.idx < L.steps.length) renderTarget(); else finish();
+    } else { flashKey(dm, "bad"); hint("Start with the lit key. The clicks begin when you play it."); }
+    return;
+  }
   const now = performance.now();
-  if(now < S.t0 - 300) return;              // still counting in
   const st = L.steps[S.idx]; if(!st) return;
   if(st.rest){ S.errors++; flashKey(dm,"bad"); hint("That's a rest. Count it, but don't play."); renderStats(); return; }
   const n = st.notes[0], dt = now - S.onsets[S.idx], w = windowFor(S.idx);
   if(matches(m, n) && dt >= -w){
-    const good = Math.abs(dt) <= Math.min(150, w*0.55);
+    const good = Math.abs(dt) <= Math.min(220, w*0.6);
     S.marks[S.idx] = good ? "ok" : "fixed";
     flashKey(dm, "good");
     S.idx++; S.erred = false;
@@ -1028,13 +1143,16 @@ function finish(){
   if(S.done) return;
   S.done = true; S.end = performance.now(); stopTimed();
   const {acc, npm, mins} = renderStats();
-  const stars = L.timed ? (acc>=90 ? 3 : acc>=70 ? 2 : 1) : (acc>=95 ? 3 : acc>=80 ? 2 : 1);
+  const timedRun = clicksMode();
+  let stars = timedRun ? (acc>=90 ? 3 : acc>=70 ? 2 : 1) : (acc>=95 ? 3 : acc>=80 ? 2 : 1);
+  if(L.check){ const miss = S.missedKeys.size, n = new Set(L.steps.map(x=>x.notes.map(pretty).join("+"))).size; stars = miss===0 ? 3 : miss<=2 ? 2 : 1; }
+  played[L.id] = Date.now(); store.set("played", played);
   const prev = best[L.id];
   if(!prev || stars>prev.stars || (stars===prev.stars && npm>prev.npm)){ best[L.id] = {stars, acc, npm}; store.set("best", best); }
   renderLine(); renderTarget();
   $("rStars").innerHTML = starStr(stars);
   $("rTitle").textContent = stars===3 ? "Clean run!" : stars===2 ? "Nicely done" : "Lesson complete";
-  if(L.timed){
+  if(timedRun){
     const sp = speedPct();
     $("rMsg").textContent = stars===3 ? (sp<100 ? `Right on the beat at ${sp}% speed. Tap + to go a step faster.` : "Right on the beat at full speed. Try it again and count out loud.") : "Count out loud with the clicks and press right on each one. Getting the timing even matters more than speed.";
     $("rAccL").textContent = "on-beat score"; $("rNpmL").textContent = "notes right on the beat";
@@ -1043,6 +1161,12 @@ function finish(){
     $("rMsg").textContent = stars===3 ? "Try it again a little faster, or move on." : stars===2 ? "Get 95% accuracy for three stars. Slow down a little and watch the finger colour." : "Go slower and look at the lit key before you press. Accuracy first, speed comes later.";
     $("rAccL").textContent = "accuracy"; $("rNpmL").textContent = "notes per minute";
     $("rNpm").textContent = npm;
+    if(L.timed) $("rMsg").textContent = stars===3 ? "You know the notes. Now tap “With the clicks” to play it in time." : $("rMsg").textContent;
+    if(L.check){
+      const miss = [...S.missedKeys];
+      $("rTitle").textContent = miss.length ? "Almost there" : "You know these keys";
+      $("rMsg").textContent = miss.length ? `Keys to practise: ${miss.join(", ")}. You got them right the second time; try the check again later.` : "Every key right first time, with nothing lit up.";
+    }
   }
   $("rAcc").textContent = acc+"%"; $("rErr").textContent = S.errors + S.missed;
   const secs = Math.max(0, Math.round(mins*60)); $("rTime").textContent = Math.floor(secs/60)+":"+String(secs%60).padStart(2,"0");
