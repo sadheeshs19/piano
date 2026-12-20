@@ -936,8 +936,10 @@ function renderTarget(){
     caption.innerHTML = `${pre}${t.hand==="R"?"Right":"Left"} hand · <span class="fname">finger ${t.finger}, ${FNAME[t.finger]}</span> → ${pretty(t)}${hold}`;
   } else {
     const hs = new Set(st.notes.map(n=>n.hand));
-    const parts = st.notes.map(n=>`<span class="fname" style="--fc:${fc(n.finger)};color:var(--fc)">${hs.size>1?(n.hand==="R"?"right ":"left "):""}${n.finger} ${n.name}${S.got.has(n.midi)?" ✓":""}</span>`).join(" + ");
-    caption.innerHTML = `${pre}Together: ${parts}`;
+    const two = hs.size>1;
+    const parts = st.notes.map(n=>`<span class="fname" style="--fc:${fc(n.finger)};color:var(--fc)">${two?(n.hand==="R"?"right ":"left "):""}finger ${n.finger} ${pretty(n)}${S.got.has(n.midi)?" ✓":""}</span>`).join(" + ");
+    const who = two ? "Both hands together" : (st.notes[0].hand==="R" ? "Right hand chord" : "Left hand chord");
+    caption.innerHTML = `${pre}${who}: ${parts}`;
   }
 }
 function renderStats(){
@@ -973,10 +975,10 @@ function hint(text){
   clearTimeout(hintTimer);
   hintTimer = setTimeout(()=>{ if(L && L.id!=="free" && S && !S.done) renderTarget(); }, 1600);
 }
-const matches = (m, n) => anyOct ? (m%12===n.midi%12) : (m===n.midi);
+const matches = (m, n) => (anyOct || (L && L.check)) ? (m%12===n.midi%12) : (m===n.midi);
 
 function advance(){
-  S.idx++; S.erred = false; S.got = new Set(); clearTimeout(hintTimer);
+  S.idx++; S.erred = false; S.got = new Set(); S.keys = new Set(); clearTimeout(hintTimer);
   if(S.idx >= L.steps.length) finish(); else renderTarget();
 }
 const held = new Set();
@@ -991,9 +993,10 @@ function press(m, vel){
   if(clicksMode()){ pressTimed(m, dm); return; }
   const st = L.steps[S.idx]; if(!st) return;
   if(!S.start) S.start = performance.now();
-  const hit = pending(st).find(n=>matches(m,n));
+  if(S.keys && S.keys.has(m)) { renderLine(); return; }   // this key already counted for this chord
+  const hit = pending(st).find(n=>m===n.midi) || pending(st).find(n=>matches(m,n));
   if(hit){
-    S.got.add(hit.midi); flashKey(dm, "good");
+    S.got.add(hit.midi); (S.keys = S.keys || new Set()).add(m); flashKey(dm, "good");
     if(pending(st).length===0){
       S.marks[S.idx] = S.erred ? "fixed" : "ok"; S.correct++;
       advance();
