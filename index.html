@@ -975,7 +975,8 @@ function hint(text){
   clearTimeout(hintTimer);
   hintTimer = setTimeout(()=>{ if(L && L.id!=="free" && S && !S.done) renderTarget(); }, 1600);
 }
-const matches = (m, n) => (anyOct || (L && L.check)) ? (m%12===n.midi%12) : (m===n.midi);
+// a Check always needs the exact key; other lessons follow the "any octave" switch
+const matches = (m, n) => (anyOct && !(L && L.check)) ? (m%12===n.midi%12) : (m===n.midi);
 
 function advance(){
   S.idx++; S.erred = false; S.got = new Set(); S.keys = new Set(); clearTimeout(hintTimer);
@@ -1010,7 +1011,8 @@ function press(m, vel){
       st.notes.forEach(n=>S.missedKeys.add(pretty(n)));
       if((st.again||0) < 2) L.steps.push({notes:st.notes, beats:1, again:(st.again||0)+1});
       S.erred = true; flashKey(dm, "bad"); renderTarget();
-      hint("Not that one. It's lit up now, and it'll come back at the end.");
+      const oct = st.notes.some(n=>n.midi%12===m%12);
+      hint(oct ? "Right note, wrong octave. The right key is lit up now, and it'll come back at the end." : "Not that one. It's lit up now, and it'll come back at the end.");
       renderLine(); renderStats(); return;
     }
     S.erred = true;
